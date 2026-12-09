@@ -277,23 +277,25 @@ export function ProjectScannerView() {
               <h2 style={{ margin: 0, fontSize: 14 }}>Recent scans</h2>
               <Link href="/scanners" style={{ fontSize: 12, fontWeight: 500 }}>All scanners</Link>
             </div>
-            {events.length === 0 && (
-              <div className="muted" style={{ paddingTop: 10, borderTop: '1px solid #F1F1F3' }}>No scans yet.</div>
-            )}
-            {events.map((ev) => {
-              const r = RESULT_LABEL[ev.result];
-              const color = r.ok ? colors.success : colors.danger;
-              return (
-                <div key={ev.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 0', borderTop: '1px solid #F1F1F3', fontSize: 13 }}>
-                  <span style={{ width: 8, height: 8, borderRadius: 4, background: color, flexShrink: 0 }} />
-                  <span style={{ flex: '1 1 140px', minWidth: 0 }}>{ev.device ?? 'Unknown device'}</span>
-                  <span style={{ color, fontWeight: 500 }}>
-                    {r.text}{ev.detail ? ` · ${ev.detail}` : ''}
-                  </span>
-                  <span className="muted" style={{ marginLeft: 'auto', fontSize: 12 }}>{timeAgo(ev.createdAt)}</span>
-                </div>
-              );
-            })}
+            <div style={{ height: 185, overflowY: 'auto', paddingRight: 4 }}>
+              {events.length === 0 && (
+                <div className="muted" style={{ paddingTop: 10, borderTop: '1px solid #F1F1F3' }}>No scans yet.</div>
+              )}
+              {events.map((ev) => {
+                const r = RESULT_LABEL[ev.result];
+                const color = r.ok ? colors.success : colors.danger;
+                return (
+                  <div key={ev.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 0', borderTop: '1px solid #F1F1F3', fontSize: 13 }}>
+                    <span style={{ width: 8, height: 8, borderRadius: 4, background: color, flexShrink: 0 }} />
+                    <span style={{ flex: '1 1 140px', minWidth: 0 }}>{ev.device ?? 'Unknown device'}</span>
+                    <span style={{ color, fontWeight: 500 }}>
+                      {r.text}{ev.detail ? ` · ${ev.detail}` : ''}
+                    </span>
+                    <span className="muted" style={{ marginLeft: 'auto', fontSize: 12 }}>{timeAgo(ev.createdAt)}</span>
+                  </div>
+                );
+              })}
+            </div>
           </section>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
