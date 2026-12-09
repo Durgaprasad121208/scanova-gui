@@ -60,3 +60,11 @@ export function slugFromScan(value: string): string | null {
   }
   return /^[A-Za-z0-9]{6,40}$/.test(text) ? text : null;
 }
+
+export function getShareUrl(slug: string): string {
+  if (typeof window !== 'undefined') {
+    return `${window.location.origin}/s/${slug}`;
+  }
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? '').replace(/\/$/, '');
+  return appUrl ? `${appUrl}/s/${slug}` : `/s/${slug}`;
+}

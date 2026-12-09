@@ -8,7 +8,7 @@ import { Copy, ExternalLink, Pause, Play, Plus } from 'lucide-react';
 import StatCard from '@/components/common/StatCard';
 import StatusPill from '@/components/common/StatusPill';
 import { errorMessage } from '@/lib/api';
-import { timeAgo } from '@/lib/format';
+import { getShareUrl, timeAgo } from '@/lib/format';
 import { notify } from '@/lib/utils/notification';
 import { colors } from '@/providers/theme/themeConfig';
 import { scannerService } from '../services/scannerService';
@@ -54,7 +54,7 @@ export function Scanners() {
   };
 
   const copy = async (s: Scanner) => {
-    await navigator.clipboard.writeText(s.shareUrl);
+    await navigator.clipboard.writeText(getShareUrl(s.slug));
     notify.success('Link copied');
   };
 
@@ -145,7 +145,7 @@ export function Scanners() {
                   opacity: s.status === 'LIVE' ? 1 : 0.45,
                 }}
               >
-                <QRCodeSVG value={s.shareUrl} size={68} fgColor={s.color} bgColor="transparent" />
+                <QRCodeSVG value={getShareUrl(s.slug)} size={68} fgColor={s.color} bgColor="transparent" />
               </Link>
               <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <Link
@@ -165,7 +165,7 @@ export function Scanners() {
                     <Button size="small" aria-label="Copy link" icon={<Copy size={14} />} onClick={() => copy(s)} />
                   </Tooltip>
                   <Tooltip title="Open as viewer">
-                    <a href={s.shareUrl} target="_blank" rel="noreferrer">
+                    <a href={getShareUrl(s.slug)} target="_blank" rel="noreferrer">
                       <Button size="small" aria-label="Open as viewer" icon={<ExternalLink size={14} />} />
                     </a>
                   </Tooltip>

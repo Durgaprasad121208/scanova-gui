@@ -10,7 +10,7 @@ import StatusPill from '@/components/common/StatusPill';
 import { ChangePasswordModal, projectService } from '@/features/projects';
 import type { ProjectDetail, ScanEvent, ScanResult } from '@/features/projects';
 import { errorMessage } from '@/lib/api';
-import { formatDate, timeAgo } from '@/lib/format';
+import { formatDate, getShareUrl, timeAgo } from '@/lib/format';
 import { downloadDataUrl, framedPng, lockBadge, printPng, safeFileName } from '@/lib/qr';
 import { notify } from '@/lib/utils/notification';
 import { colors } from '@/providers/theme/themeConfig';
@@ -95,6 +95,7 @@ export function ProjectScannerView() {
   }
 
   const live = scanner.status === 'LIVE';
+  const shareUrl = getShareUrl(scanner.slug);
   const imageSettings = withLock
     ? { src: lockBadge(scanner.color), height: 48, width: 48, excavate: true }
     : undefined;
@@ -142,7 +143,7 @@ export function ProjectScannerView() {
     });
 
   const copyLink = async () => {
-    await navigator.clipboard.writeText(scanner.shareUrl);
+    await navigator.clipboard.writeText(shareUrl);
     notify.success('Link copied');
   };
 
@@ -198,7 +199,7 @@ export function ProjectScannerView() {
           >
             <div style={{ background: '#fff', padding: 12, borderRadius: 12, maxWidth: '100%' }}>
               <QRCodeSVG
-                value={scanner.shareUrl}
+                value={shareUrl}
                 size={240}
                 level="H"
                 fgColor={scanner.color}
@@ -214,7 +215,7 @@ export function ProjectScannerView() {
           </div>
           {/* High-resolution copy used for PNG / print export */}
           <div ref={canvasWrap} style={{ display: 'none' }} aria-hidden>
-            <QRCodeCanvas value={scanner.shareUrl} size={1024} level="H" fgColor={scanner.color} marginSize={0}
+            <QRCodeCanvas value={shareUrl} size={1024} level="H" fgColor={scanner.color} marginSize={0}
               imageSettings={withLock ? { src: lockBadge(scanner.color), height: 186, width: 186, excavate: true } : undefined} />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, width: '100%' }}>
@@ -232,7 +233,7 @@ export function ProjectScannerView() {
           <section style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h2 style={{ margin: 0, fontSize: 14 }}>Share link</h2>
             <div style={{ display: 'flex', gap: 8 }}>
-              <Input readOnly value={scanner.shareUrl} aria-label="Share link" />
+              <Input readOnly value={shareUrl} aria-label="Share link" />
               <Button icon={<Copy size={15} />} onClick={copyLink}>Copy</Button>
             </div>
             <div className="muted" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: 12 }}>
