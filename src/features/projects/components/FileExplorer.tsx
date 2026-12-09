@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { Button, Dropdown, Input, Modal, Popconfirm, Select, Upload } from 'antd';
+import { Button, Dropdown, Input, Modal, Popconfirm, Select, Tooltip, Upload } from 'antd';
 import type { UploadFile } from 'antd';
 import {
   ArrowLeft,
@@ -22,12 +22,14 @@ import { notify } from '@/lib/utils/notification';
 import { colors } from '@/providers/theme/themeConfig';
 import { projectService } from '../services/projectService';
 import type { ProjectFile } from '../types/project.types';
+import { FolderEncryptModal } from './Modals/FolderEncryptModal';
 import { NewFolderModal } from './Modals/NewFolderModal';
 
 interface Props {
   projectId: string;
   files: ProjectFile[];
   folders?: string[];
+  protectedFolders?: string[];
   totalBytes: number;
   encrypted: boolean;
   canUpload: boolean;
@@ -42,6 +44,7 @@ export function FileExplorer({
   projectId,
   files,
   folders = [],
+  protectedFolders = [],
   totalBytes,
   encrypted,
   uploadPassword,
@@ -54,10 +57,19 @@ export function FileExplorer({
   const [query, setQuery] = useState('');
   const [uploads, setUploads] = useState<UploadFile[]>([]);
   const [newFolderOpen, setNewFolderOpen] = useState(false);
+  const [encryptFolderPath, setEncryptFolderPath] = useState<string | null>(null);
   const [movingFile, setMovingFile] = useState<ProjectFile | null>(null);
   const [moveTarget, setMoveTarget] = useState('');
   const [busyMove, setBusyMove] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const encryptedFolders = useMemo(() => {
+    const map: Record<string, boolean> = {};
+    protectedFolders.forEach((p) => {
+      map[p.replace(/^\/+|\/+$/g, '')] = true;
+    });
+    return map;
+  }, [protectedFolders]);
 
   // Resolve folder path for each file from backend
   const resolvedFiles = useMemo(
@@ -112,12 +124,37 @@ export function FileExplorer({
 
   const breadcrumbs = useMemo(() => (currentPath ? currentPath.split('/') : []), [currentPath]);
 
-  const handleCreateFolder = async (name: string) => {
+  const handleCreateFolder = async (name: string, password?: string) => {
     const fullPath = currentPath ? `${currentPath}/${name}` : name;
     try {
       await projectService.createFolder(projectId, fullPath);
+      if (password) {
+        await projectService.setFolderPassword(projectId, fullPath, password);
+      }
       setNewFolderOpen(false);
-      notify.success(`Folder "${name}" created`);
+      notify.success(password ? `Protected folder "${name}" created` : `Folder "${name}" created`);
+      onRefresh();
+    } catch (e) {
+      notify.error(errorMessage(e));
+    }
+  };
+
+  const handleSaveFolderPassword = async (folderPath: string, password: string) => {
+    try {
+      await projectService.setFolderPassword(projectId, folderPath, password);
+      setEncryptFolderPath(null);
+      notify.success('Folder password updated');
+      onRefresh();
+    } catch (e) {
+      notify.error(errorMessage(e));
+    }
+  };
+
+  const handleRemoveFolderLock = async (folderPath: string) => {
+    try {
+      await projectService.removeFolderPassword(projectId, folderPath);
+      setEncryptFolderPath(null);
+      notify.success('Folder lock removed');
       onRefresh();
     } catch (e) {
       notify.error(errorMessage(e));
@@ -272,6 +309,11 @@ export function FileExplorer({
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <Input
               size="small"
+              type="search"
+              name="explorer-folder-search"
+              autoComplete="off"
+              readOnly
+              onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
               allowClear
               prefix={<Search size={13} color={colors.muted} />}
               placeholder="Search in folder"
@@ -416,6 +458,24 @@ export function FileExplorer({
               <span style={{ fontWeight: 600, fontSize: 13, color: colors.graphite, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {folder.name}
               </span>
+              {encryptedFolders[folder.fullPath] && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 3,
+                    padding: '1px 6px',
+                    borderRadius: 999,
+                    background: colors.limeTint,
+                    color: colors.limeDeep,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    flexShrink: 0,
+                  }}
+                >
+                  <Lock size={10} /> Protected
+                </span>
+              )}
             </button>
             <span className="muted" style={{ fontSize: 12 }}>
               {folder.itemCount} {folder.itemCount === 1 ? 'item' : 'items'}
@@ -423,7 +483,16 @@ export function FileExplorer({
             <span className="muted" style={{ fontSize: 12 }}>
               Folder
             </span>
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+              <Tooltip title={encryptedFolders[folder.fullPath] ? 'Manage folder password' : 'Protect folder (optional)'}>
+                <Button
+                  size="small"
+                  type="text"
+                  aria-label={`Protect folder ${folder.name}`}
+                  icon={<Lock size={14} color={encryptedFolders[folder.fullPath] ? colors.limeDark : undefined} />}
+                  onClick={() => setEncryptFolderPath(folder.fullPath)}
+                />
+              </Tooltip>
               <Popconfirm
                 title={`Delete folder "${folder.name}"?`}
                 okText="Delete"
@@ -526,6 +595,16 @@ export function FileExplorer({
         existingNames={childFolders.map((f) => f.name)}
         onClose={() => setNewFolderOpen(false)}
         onCreate={handleCreateFolder}
+      />
+
+      {/* Protect Folder Modal */}
+      <FolderEncryptModal
+        open={!!encryptFolderPath}
+        folderPath={encryptFolderPath}
+        isEncrypted={!!(encryptFolderPath && encryptedFolders[encryptFolderPath])}
+        onClose={() => setEncryptFolderPath(null)}
+        onSavePassword={handleSaveFolderPassword}
+        onRemoveLock={handleRemoveFolderLock}
       />
 
       {/* Move File Modal */}

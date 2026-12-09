@@ -18,6 +18,7 @@ export interface ViewerFile {
 
 export interface ViewerFoldersResponse {
   folders: string[];
+  lockedFolders?: string[];
   rootFiles: ViewerFile[];
   filesByFolder: Record<string, ViewerFile[]>;
 }

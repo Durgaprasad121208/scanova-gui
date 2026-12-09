@@ -3,6 +3,8 @@ export * from './components/ProjectDetailView';
 export * from './components/FileExplorer';
 export * from './components/Modals/NewProjectModal';
 export * from './components/Modals/NewFolderModal';
+export * from './components/Modals/FolderEncryptModal';
+export * from './components/Modals/ProjectPasswordsModal';
 export * from './components/Modals/EncryptModal';
 export * from './components/Modals/PasswordPromptModal';
 export * from './components/Modals/ChangePasswordModal';

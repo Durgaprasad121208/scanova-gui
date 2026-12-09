@@ -12,6 +12,7 @@ import type {
   ProjectDetail,
   ProjectFile,
   ProjectInput,
+  ProjectPasswords,
   ProjectSummary,
   ScanEvent,
 } from '../types/project.types';
@@ -85,6 +86,22 @@ export const projectService = {
   deleteFolder: (id: string, path: string) =>
     DeleteAPIRequest<string[]>({
       url: PROJECT_ENDPOINTS.DELETE_FOLDER(id, path),
+    }),
+
+  getPasswords: (id: string) =>
+    GetAPIRequest<ProjectPasswords>({
+      url: PROJECT_ENDPOINTS.PASSWORDS(id),
+    }),
+
+  setFolderPassword: (id: string, folderPath: string, password: string) =>
+    PutAPIRequest<ProjectPasswords>({
+      url: PROJECT_ENDPOINTS.FOLDER_PASSWORDS(id),
+      data: { folderPath, password },
+    }),
+
+  removeFolderPassword: (id: string, path: string) =>
+    DeleteAPIRequest<ProjectPasswords>({
+      url: PROJECT_ENDPOINTS.DELETE_FOLDER_PASSWORD(id, path),
     }),
 
   encrypt: (id: string, password: string) =>

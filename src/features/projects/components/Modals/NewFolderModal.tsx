@@ -1,21 +1,33 @@
 'use client';
 
-import { Form, Input, Modal } from 'antd';
+import { useState } from 'react';
+import { Checkbox, Form, Input, Modal } from 'antd';
+import { Lock } from 'lucide-react';
+import { colors } from '@/providers/theme/themeConfig';
 
 interface Props {
   open: boolean;
   parentPath: string;
   existingNames: string[];
   onClose: () => void;
-  onCreate: (folderName: string) => void;
+  onCreate: (folderName: string, password?: string) => void;
 }
 
 export function NewFolderModal({ open, parentPath, existingNames, onClose, onCreate }: Props) {
-  const [form] = Form.useForm<{ name: string }>();
+  const [form] = Form.useForm<{ name: string; password?: string }>();
+  const [protect, setProtect] = useState(false);
+
+  const resetAndClose = () => {
+    setProtect(false);
+    form.resetFields();
+    onClose();
+  };
 
   const submit = async () => {
-    const { name } = await form.validateFields();
-    onCreate(name.trim());
+    const values = await form.validateFields();
+    const pw = protect ? values.password?.trim() : undefined;
+    onCreate(values.name.trim(), pw || undefined);
+    setProtect(false);
     form.resetFields();
   };
 
@@ -25,10 +37,7 @@ export function NewFolderModal({ open, parentPath, existingNames, onClose, onCre
       title={parentPath ? `New subfolder in "${parentPath}"` : 'New folder'}
       okText="Create folder"
       onOk={submit}
-      onCancel={() => {
-        form.resetFields();
-        onClose();
-      }}
+      onCancel={resetAndClose}
       destroyOnHidden
     >
       <Form form={form} layout="vertical" requiredMark={false} style={{ marginTop: 12 }}>
@@ -54,6 +63,33 @@ export function NewFolderModal({ open, parentPath, existingNames, onClose, onCre
         >
           <Input autoFocus placeholder="e.g. Electrical Drawings" maxLength={80} onPressEnter={submit} />
         </Form.Item>
+
+        <Checkbox
+          checked={protect}
+          onChange={(e) => {
+            setProtect(e.target.checked);
+            if (!e.target.checked) form.setFieldValue('password', undefined);
+          }}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+            <Lock size={13} color={colors.limeDark} />
+            Protect this folder with a password (optional)
+          </span>
+        </Checkbox>
+
+        {protect && (
+          <Form.Item
+            name="password"
+            label="Folder password"
+            style={{ marginTop: 12, marginBottom: 0 }}
+            rules={[
+              { required: true, message: 'Enter a folder password' },
+              { min: 6, message: 'Use at least 6 characters' },
+            ]}
+          >
+            <Input.Password placeholder="Enter password for this folder" autoComplete="new-password" />
+          </Form.Item>
+        )}
       </Form>
     </Modal>
   );

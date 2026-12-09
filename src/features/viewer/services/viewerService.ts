@@ -30,6 +30,14 @@ export const viewerService = {
       headers: { 'X-Viewer-Token': token },
     }),
 
+  unlockFolder: (slug: string, token: string, folderPath: string, password: string) =>
+    PostAPIRequest<void>({
+      url: VIEWER_ENDPOINTS.UNLOCK_FOLDER(slug),
+      data: { folderPath, password },
+      auth: 'none',
+      headers: { 'X-Viewer-Token': token },
+    }),
+
   lock: (slug: string, token: string) =>
     PostAPIRequest<void>({
       url: VIEWER_ENDPOINTS.LOCK(slug),

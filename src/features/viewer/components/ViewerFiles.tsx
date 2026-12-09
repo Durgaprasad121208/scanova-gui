@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { Button, Grid, Input, Segmented, Skeleton, Table } from 'antd';
+import { Button, Grid, Input, Modal, Segmented, Skeleton, Table } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { ArrowLeft, ChevronRight, Download, Folder, Home, Lock, Search } from 'lucide-react';
 import FileTypeBadge from '@/components/common/FileTypeBadge';
 import Logo from '@/components/common/Logo';
 import { ApiError, errorMessage } from '@/lib/api';
 import { fileGroup, formatBytes } from '@/lib/format';
-import { clearViewerToken, getViewerSession } from '@/lib/session';
+import { clearViewerToken } from '@/lib/session';
 import { notify } from '@/lib/utils/notification';
 import { colors } from '@/providers/theme/themeConfig';
 import { useViewerSession } from '../hooks/useViewerSession';
@@ -24,24 +24,6 @@ type ExplorerRow =
   | { kind: 'folder'; id: string; name: string; fullPath: string; itemCount: number }
   | { kind: 'file'; id: string; file: ViewerFile; folderPath: string };
 
-function useCountdown(slug: string) {
-  const [left, setLeft] = useState('');
-  useEffect(() => {
-    const tick = () => {
-      const s = getViewerSession(slug);
-      if (!s) return setLeft('');
-      const ms = new Date(s.expiresAt).getTime() - Date.now();
-      const h = Math.floor(ms / 3_600_000);
-      const m = Math.floor((ms % 3_600_000) / 60_000);
-      setLeft(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
-    };
-    tick();
-    const t = setInterval(tick, 30_000);
-    return () => clearInterval(t);
-  }, [slug]);
-  return left;
-}
-
 export function ViewerFiles() {
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
@@ -49,11 +31,15 @@ export function ViewerFiles() {
   const { token, project } = useViewerSession(slug);
   const [files, setFiles] = useState<ViewerFile[] | null>(null);
   const [backendFolders, setBackendFolders] = useState<string[]>([]);
+  const [lockedFolders, setLockedFolders] = useState<Record<string, boolean>>({});
+  const [unlockedFolders, setUnlockedFolders] = useState<Record<string, boolean>>({});
+  const [unlockingFolder, setUnlockingFolder] = useState<string | null>(null);
+  const [folderPassword, setFolderPassword] = useState('');
+  const [unlockBusy, setUnlockBusy] = useState(false);
   const [paused, setPaused] = useState(false);
   const [currentPath, setCurrentPath] = useState('');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
-  const countdown = useCountdown(slug);
 
   useEffect(() => {
     if (!token) return;
@@ -62,6 +48,11 @@ export function ViewerFiles() {
         setPaused(false);
         setFiles(fileList);
         setBackendFolders(folderData.folders ?? []);
+        const locked: Record<string, boolean> = {};
+        (folderData.lockedFolders ?? []).forEach((p) => {
+          locked[p.replace(/^\/+|\/+$/g, '')] = true;
+        });
+        setLockedFolders(locked);
       })
       .catch((e) => {
         if (e instanceof ApiError && e.status === 401) {
@@ -101,12 +92,25 @@ export function ViewerFiles() {
   const hasFolders = allFolders.length > 0;
   const isSearchingOrFiltering = query.trim().length > 0 || filter !== 'all';
 
+  const isFolderLocked = (folderPath: string) => {
+    if (!folderPath) return false;
+    const parts = folderPath.split('/');
+    for (let i = 1; i <= parts.length; i++) {
+      const ancestor = parts.slice(0, i).join('/');
+      if (lockedFolders[ancestor] && !unlockedFolders[ancestor]) {
+        return true;
+      }
+    }
+    return false;
+  };
+
   const rows = useMemo<ExplorerRow[]>(() => {
     if (isSearchingOrFiltering) {
       const q = query.trim().toLowerCase();
       return normalizedFiles
         .filter(
           (f) =>
+            !isFolderLocked(f.resolvedFolder) &&
             (!q || f.name.toLowerCase().includes(q) || f.resolvedFolder.toLowerCase().includes(q)) &&
             (filter === 'all' || fileGroup(f.name, f.contentType) === filter),
         )
@@ -131,19 +135,41 @@ export function ViewerFiles() {
       });
     });
 
-    const fileRows: ExplorerRow[] = normalizedFiles
-      .filter((f) => f.resolvedFolder === currentPath)
-      .map((f) => ({ kind: 'file', id: f.id, file: f, folderPath: f.resolvedFolder }));
+    const fileRows: ExplorerRow[] = isFolderLocked(currentPath)
+      ? []
+      : normalizedFiles
+          .filter((f) => f.resolvedFolder === currentPath)
+          .map((f) => ({ kind: 'file', id: f.id, file: f, folderPath: f.resolvedFolder }));
 
     return [...folderRows, ...fileRows];
-  }, [isSearchingOrFiltering, normalizedFiles, query, filter, currentPath, allFolders]);
+  }, [isSearchingOrFiltering, normalizedFiles, query, filter, currentPath, allFolders, lockedFolders, unlockedFolders]);
 
   const breadcrumbs = useMemo(() => (currentPath ? currentPath.split('/') : []), [currentPath]);
 
-  const lock = async () => {
-    if (token) await viewerService.lock(slug, token).catch(() => undefined);
-    clearViewerToken(slug);
-    router.replace(`/s/${slug}`);
+  const openFolder = (fullPath: string) => {
+    if (lockedFolders[fullPath] && !unlockedFolders[fullPath]) {
+      setFolderPassword('');
+      setUnlockingFolder(fullPath);
+      return;
+    }
+    setCurrentPath(fullPath);
+  };
+
+  const handleUnlockFolder = async () => {
+    if (!unlockingFolder || !folderPassword.trim() || !token) return;
+    setUnlockBusy(true);
+    try {
+      await viewerService.unlockFolder(slug, token, unlockingFolder, folderPassword.trim());
+      setUnlockedFolders((prev) => ({ ...prev, [unlockingFolder]: true }));
+      const target = unlockingFolder;
+      setUnlockingFolder(null);
+      setFolderPassword('');
+      setCurrentPath(target);
+    } catch (e) {
+      notify.error(errorMessage(e, 'Incorrect folder password'));
+    } finally {
+      setUnlockBusy(false);
+    }
   };
 
   if (paused) {
@@ -189,7 +215,7 @@ export function ViewerFiles() {
         row.kind === 'folder' ? (
           <button
             type="button"
-            onClick={() => setCurrentPath(row.fullPath)}
+            onClick={() => openFolder(row.fullPath)}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -217,6 +243,23 @@ export function ViewerFiles() {
               <Folder size={17} />
             </span>
             <span style={{ color: colors.graphite, fontWeight: 600 }}>{row.name}</span>
+            {lockedFolders[row.fullPath] && !unlockedFolders[row.fullPath] && (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 3,
+                  padding: '1px 6px',
+                  borderRadius: 999,
+                  background: colors.limeTint,
+                  color: colors.limeDeep,
+                  fontSize: 11,
+                  fontWeight: 600,
+                }}
+              >
+                <Lock size={10} /> Protected
+              </span>
+            )}
           </button>
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -252,8 +295,8 @@ export function ViewerFiles() {
       align: 'right',
       render: (_, row) =>
         row.kind === 'folder' ? (
-          <Button size="small" onClick={() => setCurrentPath(row.fullPath)}>
-            Open
+          <Button size="small" onClick={() => openFolder(row.fullPath)}>
+            {lockedFolders[row.fullPath] && !unlockedFolders[row.fullPath] ? 'Unlock' : 'Open'}
           </Button>
         ) : (
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
@@ -270,16 +313,6 @@ export function ViewerFiles() {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: colors.bg }}>
       <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '10px clamp(14px, 3vw, 28px)', background: colors.graphite }}>
         <Logo dark />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {countdown && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 999, background: colors.graphite2, color: '#BEF264', fontSize: 12, fontWeight: 600 }}>
-              Unlocked · auto-locks in {countdown}
-            </span>
-          )}
-          <Button ghost size="small" icon={<Lock size={14} />} onClick={lock}>
-            Lock now
-          </Button>
-        </div>
       </header>
 
       <main style={{ flex: 1, width: '100%', maxWidth: 1180, margin: '0 auto', padding: '16px clamp(14px, 3vw, 24px)', display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -300,6 +333,11 @@ export function ViewerFiles() {
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
           <Input
+            type="search"
+            name="viewer-file-search"
+            autoComplete="off"
+            readOnly
+            onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
             prefix={<Search size={15} color={colors.muted} />}
             placeholder="Search files"
             aria-label="Search files"
@@ -396,7 +434,7 @@ export function ViewerFiles() {
                 <button
                   key={row.id}
                   type="button"
-                  onClick={() => setCurrentPath(row.fullPath)}
+                  onClick={() => openFolder(row.fullPath)}
                   style={{
                     width: '100%',
                     display: 'flex',
@@ -450,6 +488,37 @@ export function ViewerFiles() {
           </div>
         )}
       </main>
+
+      <Modal
+        open={!!unlockingFolder}
+        title={
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <Lock size={16} color={colors.limeDark} />
+            Unlock folder
+          </span>
+        }
+        okText="Unlock"
+        confirmLoading={unlockBusy}
+        okButtonProps={{ disabled: !folderPassword.trim() }}
+        onOk={handleUnlockFolder}
+        onCancel={() => {
+          setFolderPassword('');
+          setUnlockingFolder(null);
+        }}
+        width={380}
+        destroyOnHidden
+      >
+        <p className="muted" style={{ marginTop: 4, marginBottom: 12, fontSize: 13 }}>
+          Enter the password for <strong>{unlockingFolder?.split('/').pop()}</strong> to view its files.
+        </p>
+        <Input.Password
+          autoFocus
+          placeholder="Enter folder password"
+          value={folderPassword}
+          onChange={(e) => setFolderPassword(e.target.value)}
+          onPressEnter={handleUnlockFolder}
+        />
+      </Modal>
     </div>
   );
 }

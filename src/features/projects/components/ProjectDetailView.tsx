@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Breadcrumb, Button, Form, Input, Skeleton, Steps } from 'antd';
-import { Lock, QrCode } from 'lucide-react';
+import { KeyRound, Lock, QrCode } from 'lucide-react';
 import StatusPill, { projectState } from '@/components/common/StatusPill';
 import { errorMessage } from '@/lib/api';
 import { formatBytes, formatDate } from '@/lib/format';
@@ -16,6 +16,7 @@ import { FileExplorer } from './FileExplorer';
 import { ChangePasswordModal } from './Modals/ChangePasswordModal';
 import { EncryptModal } from './Modals/EncryptModal';
 import { PasswordPromptModal } from './Modals/PasswordPromptModal';
+import { ProjectPasswordsModal } from './Modals/ProjectPasswordsModal';
 
 export function ProjectDetailView() {
   const { id } = useParams<{ id: string }>();
@@ -23,8 +24,10 @@ export function ProjectDetailView() {
   const [form] = Form.useForm<ProjectInput>();
 
   const [project, setProject] = useState<ProjectDetail | null>(null);
+  const [protectedFolders, setProtectedFolders] = useState<string[]>([]);
   const [encryptOpen, setEncryptOpen] = useState(false);
   const [changePwOpen, setChangePwOpen] = useState(false);
+  const [passwordsOpen, setPasswordsOpen] = useState(false);
   const [askPassword, setAskPassword] = useState(false);
   const [uploadPassword, setUploadPassword] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -32,8 +35,12 @@ export function ProjectDetailView() {
 
   const load = useCallback(async () => {
     try {
-      const p = await projectService.get(id);
+      const [p, pw] = await Promise.all([
+        projectService.get(id),
+        projectService.getPasswords(id).catch(() => null),
+      ]);
       setProject(p);
+      setProtectedFolders(pw?.folderPasswords.map((f) => f.folderPath) ?? []);
     } catch (e) {
       notify.error(errorMessage(e));
     }
@@ -138,24 +145,29 @@ export function ProjectDetailView() {
             {project.clientName ? `${project.clientName} · ` : ''}created {formatDate(project.createdAt)}
           </p>
         </div>
-        {!encrypted ? (
-          <Button
-            type="primary"
-            icon={<Lock size={15} color={colors.lime} />}
-            disabled={project.files.length === 0}
-            onClick={() => setEncryptOpen(true)}
-          >
-            Next: Encrypt project
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Button icon={<KeyRound size={14} />} onClick={() => setPasswordsOpen(true)}>
+            Passwords
           </Button>
-        ) : (
-          <Button
-            type="primary"
-            icon={<QrCode size={15} color={colors.lime} />}
-            onClick={() => router.push(`/projects/${project.id}/scanner`)}
-          >
-            {project.scanner ? 'Open scanner' : 'Generate scanner'}
-          </Button>
-        )}
+          {!encrypted ? (
+            <Button
+              type="primary"
+              icon={<Lock size={15} color={colors.lime} />}
+              disabled={project.files.length === 0}
+              onClick={() => setEncryptOpen(true)}
+            >
+              Next: Encrypt project
+            </Button>
+          ) : (
+            <Button
+              type="primary"
+              icon={<QrCode size={15} color={colors.lime} />}
+              onClick={() => router.push(`/projects/${project.id}/scanner`)}
+            >
+              {project.scanner ? 'Open scanner' : 'Generate scanner'}
+            </Button>
+          )}
+        </div>
       </div>
 
       <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: '12px 16px' }}>
@@ -178,6 +190,7 @@ export function ProjectDetailView() {
             projectId={project.id}
             files={project.files}
             folders={project.folders}
+            protectedFolders={protectedFolders}
             totalBytes={project.totalBytes}
             encrypted={encrypted}
             canUpload={canUpload}
@@ -248,6 +261,12 @@ export function ProjectDetailView() {
         }}
       />
       <ChangePasswordModal projectId={project.id} open={changePwOpen} onClose={() => setChangePwOpen(false)} />
+      <ProjectPasswordsModal
+        projectId={project.id}
+        open={passwordsOpen}
+        onClose={() => setPasswordsOpen(false)}
+        onChanged={load}
+      />
       <PasswordPromptModal
         open={askPassword}
         title="Unlock uploads for this project"

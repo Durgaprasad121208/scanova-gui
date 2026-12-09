@@ -105,7 +105,7 @@ function EncryptModalBody({ project, onClose, onEncrypted }: Omit<Props, 'open'>
         Files are encrypted with AES-256. Scanova can’t recover the password — store it somewhere safe and share it
         only with people who should see these files.
       </div>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
         <Button onClick={onClose}>Cancel</Button>
         <Button type="primary" icon={<Lock size={16} color={colors.lime} />} loading={saving} onClick={submit}>
           Encrypt &amp; continue

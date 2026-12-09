@@ -63,3 +63,15 @@ export interface DashboardSummary {
   scansLast7Days: number;
   storageBytes: number;
 }
+
+export interface FolderPasswordItem {
+  folderPath: string;
+  password: string;
+}
+
+export interface ProjectPasswords {
+  projectId: string;
+  projectName: string;
+  projectPassword: string | null;
+  folderPasswords: FolderPasswordItem[];
+}

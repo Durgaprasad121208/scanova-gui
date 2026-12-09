@@ -114,6 +114,11 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           }}
         >
           <Input
+            type="search"
+            name="global-project-search"
+            autoComplete="off"
+            readOnly
+            onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
             prefix={<Search size={15} color={colors.muted} />}
             placeholder="Search projects and files"
             aria-label="Search projects and files"

@@ -14,6 +14,10 @@ export const PROJECT_ENDPOINTS = {
   FILE_BY_ID: (id: string, fileId: string) => `/api/projects/${id}/files/${fileId}`,
   FOLDERS: (id: string) => `/api/projects/${id}/folders`,
   DELETE_FOLDER: (id: string, path: string) => `/api/projects/${id}/folders?path=${encodeURIComponent(path)}`,
+  PASSWORDS: (id: string) => `/api/projects/${id}/passwords`,
+  FOLDER_PASSWORDS: (id: string) => `/api/projects/${id}/folder-passwords`,
+  DELETE_FOLDER_PASSWORD: (id: string, path: string) =>
+    `/api/projects/${id}/folder-passwords?path=${encodeURIComponent(path)}`,
   ENCRYPT: (id: string) => `/api/projects/${id}/encrypt`,
   PASSWORD: (id: string) => `/api/projects/${id}/password`,
   SCAN_EVENTS: (id: string, limit = 20) => `/api/projects/${id}/scan-events?limit=${limit}`,
@@ -30,6 +34,7 @@ export const VIEWER_ENDPOINTS = {
   UNLOCK: (slug: string) => `/api/public/s/${encodeURIComponent(slug)}/unlock`,
   FILES: (slug: string) => `/api/public/s/${encodeURIComponent(slug)}/files`,
   FOLDERS: (slug: string) => `/api/public/s/${encodeURIComponent(slug)}/folders`,
+  UNLOCK_FOLDER: (slug: string) => `/api/public/s/${encodeURIComponent(slug)}/folders/unlock`,
   LOCK: (slug: string) => `/api/public/s/${encodeURIComponent(slug)}/lock`,
   CONTENT: (slug: string, fileId: string, token: string, download = false) =>
     `/api/public/s/${encodeURIComponent(slug)}/files/${fileId}/content?vt=${encodeURIComponent(token)}${download ? '&download=true' : ''}`,
