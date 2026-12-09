@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { Button, Checkbox, Form, Input, Spin } from 'antd';
+import { Button, Checkbox, Form, Input, Skeleton } from 'antd';
 import { AlertCircle, ChevronLeft, Lock } from 'lucide-react';
 import { ApiError, errorMessage } from '@/lib/api';
 import { cacheViewerProject, getViewerToken, saveViewerToken } from '@/lib/session';
@@ -45,8 +45,18 @@ export function ViewerUnlock() {
   }
   if (!project) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Spin size="large" />
+      <div className="viewer-split">
+        <section className="viewer-info">
+          <Skeleton.Input active size="small" style={{ width: 120, background: colors.graphite2 }} />
+          <div style={{ margin: 'auto 0', maxWidth: 480 }}>
+            <Skeleton active paragraph={{ rows: 4 }} />
+          </div>
+        </section>
+        <section className="viewer-action">
+          <div style={{ width: '100%', maxWidth: 380 }}>
+            <Skeleton active avatar={{ shape: 'square', size: 56 }} paragraph={{ rows: 3 }} />
+          </div>
+        </section>
       </div>
     );
   }

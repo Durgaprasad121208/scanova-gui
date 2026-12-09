@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { App, Button, Grid, Input, Segmented, Spin, Table } from 'antd';
+import { App, Button, Grid, Input, Segmented, Skeleton, Table } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { Download, Lock, Search } from 'lucide-react';
 import FileTypeBadge from '@/components/common/FileTypeBadge';
@@ -81,8 +81,17 @@ export function ViewerFiles() {
 
   if (!token || files === null) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Spin size="large" />
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: colors.bg }}>
+        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px clamp(14px, 3vw, 28px)', background: colors.graphite }}>
+          <Skeleton.Input active size="small" style={{ width: 120, background: colors.graphite2 }} />
+          <Skeleton.Button active size="small" style={{ width: 96, background: colors.graphite2 }} />
+        </header>
+        <main style={{ flex: 1, width: '100%', maxWidth: 1180, margin: '0 auto', padding: '16px clamp(14px, 3vw, 24px)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <Skeleton active title={{ width: 220 }} paragraph={{ rows: 1, width: 160 }} />
+          <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16 }}>
+            <Skeleton active paragraph={{ rows: 5 }} />
+          </div>
+        </main>
       </div>
     );
   }
@@ -127,31 +136,31 @@ export function ViewerFiles() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: colors.bg }}>
-      <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '12px clamp(16px, 4vw, 40px)', background: colors.graphite }}>
+      <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '10px clamp(14px, 3vw, 28px)', background: colors.graphite }}>
         <Logo dark />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {countdown && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, background: colors.graphite2, color: '#BEF264', fontSize: 13, fontWeight: 600 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 999, background: colors.graphite2, color: '#BEF264', fontSize: 12, fontWeight: 600 }}>
               Unlocked · auto-locks in {countdown}
             </span>
           )}
-          <Button ghost icon={<Lock size={15} />} onClick={lock}>
+          <Button ghost size="small" icon={<Lock size={14} />} onClick={lock}>
             Lock now
           </Button>
         </div>
       </header>
 
-      <main style={{ flex: 1, width: '100%', maxWidth: 1240, margin: '0 auto', padding: 'clamp(16px, 3vw, 32px)', display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 }}>
+      <main style={{ flex: 1, width: '100%', maxWidth: 1180, margin: '0 auto', padding: '16px clamp(14px, 3vw, 24px)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
           <div>
-            <h1 style={{ margin: 0, fontSize: 'clamp(22px, 3vw, 32px)', fontWeight: 600 }}>{project?.name ?? 'Project files'}</h1>
-            <p className="muted" style={{ margin: '6px 0 0' }}>
+            <h1 style={{ margin: 0, fontSize: 'clamp(18px, 2.5vw, 24px)', fontWeight: 600 }}>{project?.name ?? 'Project files'}</h1>
+            <p className="muted" style={{ margin: '2px 0 0', fontSize: 12 }}>
               {files.length} files · {formatBytes(totalBytes)}
               {project ? ` · shared by ${project.sharedBy}` : ''}
             </p>
           </div>
           <a href={viewerService.downloadAllUrl(slug, token)}>
-            <Button type="primary" size="large" icon={<Download size={18} color={colors.lime} />}>
+            <Button type="primary" icon={<Download size={15} color={colors.lime} />}>
               Download all · ZIP
             </Button>
           </a>

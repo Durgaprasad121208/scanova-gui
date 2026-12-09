@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { Button, Spin } from 'antd';
+import { Button, Skeleton } from 'antd';
 import { ArrowLeft, ChevronLeft, ChevronRight, Download, ExternalLink, ZoomIn, ZoomOut } from 'lucide-react';
 import FileTypeBadge from '@/components/common/FileTypeBadge';
 import { ApiError } from '@/lib/api';
@@ -43,8 +43,14 @@ export function ViewerFilePreview() {
 
   if (!token || files === null) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#09090B' }}>
-        <Spin size="large" />
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#09090B', color: '#fff' }}>
+        <header style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 18px', background: colors.graphite, borderBottom: `1px solid ${colors.graphite2}` }}>
+          <Skeleton.Button active size="small" style={{ width: 90, background: colors.graphite2 }} />
+          <Skeleton.Input active size="small" style={{ width: 200, background: colors.graphite2 }} />
+        </header>
+        <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <Skeleton.Node active style={{ width: 'min(760px, 90vw)', height: '65vh', background: colors.graphite }} />
+        </main>
       </div>
     );
   }

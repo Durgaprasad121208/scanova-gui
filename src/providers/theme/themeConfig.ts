@@ -1,6 +1,6 @@
 import type { ThemeConfig } from 'antd';
 
-/** Scanova theme: graphite UI with lime accents (matches the design canvas). */
+/** Scanova theme: graphite UI with lime accents (compact & clean). */
 export const colors = {
   graphite: '#18181B',
   graphite2: '#27272A',
@@ -30,8 +30,10 @@ const theme: ThemeConfig = {
     colorBorderSecondary: colors.border,
     colorText: colors.graphite,
     colorTextSecondary: colors.muted,
-    borderRadius: 10,
-    controlHeight: 40,
+    fontSize: 13,
+    borderRadius: 8,
+    controlHeight: 34,
+    controlHeightLG: 38,
     fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif',
   },
   components: {
@@ -39,13 +41,14 @@ const theme: ThemeConfig = {
     Menu: {
       darkItemBg: colors.graphite,
       darkItemSelectedBg: colors.graphite2,
-      darkItemSelectedColor: '#FFFFFF',
+      darkItemSelectedColor: colors.lime,
       darkItemColor: '#D4D4D8',
       darkItemHoverBg: colors.graphite2,
+      itemHeight: 36,
     },
     Button: { primaryShadow: 'none', fontWeight: 600 },
-    Card: { borderRadiusLG: 14 },
-    Table: { headerBg: '#FAFAFA' },
+    Card: { borderRadiusLG: 12 },
+    Table: { headerBg: '#FAFAFA', cellPaddingBlock: 10, cellPaddingInline: 14 },
   },
 };
 

@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { App, Button, Dropdown, Segmented, Table } from 'antd';
+import { App, Button, Dropdown, Segmented, Skeleton, Table } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { MoreHorizontal, Plus } from 'lucide-react';
 import StatCard from '@/components/common/StatCard';
@@ -144,48 +144,55 @@ function ProjectsView() {
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
           <h1 className="page-title">Projects</h1>
           <p className="page-subtitle">
             Create a project, add files, lock it with a password, then share it as a scanner.
           </p>
         </div>
-        <Button type="primary" size="large" icon={<Plus size={16} color="#A3E635" />} onClick={() => setCreating(true)}>
+        <Button type="primary" icon={<Plus size={15} color="#A3E635" />} onClick={() => setCreating(true)}>
           New project
         </Button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
-        <StatCard label="Projects" value={summary?.projects ?? '—'} />
-        <StatCard label="Encrypted" value={summary?.encryptedProjects ?? '—'} />
-        <StatCard label="Live scanners" value={summary?.liveScanners ?? '—'} />
-        <StatCard label="Scans · last 7 days" value={summary?.scansLast7Days ?? '—'} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+        <StatCard label="Projects" value={summary?.projects ?? '—'} loading={loading && !summary} />
+        <StatCard label="Encrypted" value={summary?.encryptedProjects ?? '—'} loading={loading && !summary} />
+        <StatCard label="Live scanners" value={summary?.liveScanners ?? '—'} loading={loading && !summary} />
+        <StatCard label="Scans · last 7 days" value={summary?.scansLast7Days ?? '—'} loading={loading && !summary} />
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E4E4E7', borderRadius: 14, overflow: 'hidden' }}>
-        <div style={{ padding: '14px 20px', borderBottom: '1px solid #E4E4E7' }}>
-          <Segmented<Filter>
-            value={filter}
-            onChange={setFilter}
-            options={[
-              { value: 'all', label: `All · ${projects.length}` },
-              { value: 'draft', label: `Draft · ${counts.draft}` },
-              { value: 'encrypted', label: `Encrypted · ${counts.encrypted}` },
-              { value: 'live', label: `Scanner live · ${counts.live}` },
-            ]}
+      <Segmented<Filter>
+        size="small"
+        value={filter}
+        onChange={setFilter}
+        style={{ alignSelf: 'flex-start' }}
+        options={[
+          { value: 'all', label: `All · ${projects.length}` },
+          { value: 'draft', label: `Draft · ${counts.draft}` },
+          { value: 'encrypted', label: `Encrypted · ${counts.encrypted}` },
+          { value: 'live', label: `Scanner live · ${counts.live}` },
+        ]}
+      />
+
+      <div style={{ background: '#fff', border: '1px solid #E4E4E7', borderRadius: 12, overflow: 'hidden' }}>
+        {loading && projects.length === 0 ? (
+          <div style={{ padding: 16 }}>
+            <Skeleton active paragraph={{ rows: 5 }} />
+          </div>
+        ) : (
+          <Table<ProjectSummary>
+            rowKey="id"
+            columns={columns}
+            dataSource={visible}
+            loading={loading}
+            pagination={{ pageSize: 20, hideOnSinglePage: true }}
+            scroll={{ x: 760 }}
+            locale={{ emptyText: query ? 'No projects match your search' : 'No projects yet. Create your first one.' }}
           />
-        </div>
-        <Table<ProjectSummary>
-          rowKey="id"
-          columns={columns}
-          dataSource={visible}
-          loading={loading}
-          pagination={{ pageSize: 20, hideOnSinglePage: true }}
-          scroll={{ x: 760 }}
-          locale={{ emptyText: query ? 'No projects match your search' : 'No projects yet. Create your first one.' }}
-        />
+        )}
       </div>
 
       <NewProjectModal

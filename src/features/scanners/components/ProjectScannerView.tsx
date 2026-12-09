@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { App, Breadcrumb, Button, Checkbox, Input, Spin } from 'antd';
+import { App, Breadcrumb, Button, Checkbox, Input, Skeleton } from 'antd';
 import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 import { Copy, Pause, Play, RefreshCw, ScanLine } from 'lucide-react';
 import StatusPill from '@/components/common/StatusPill';
@@ -73,8 +73,22 @@ export function ProjectScannerView() {
   }
   if (!project || !scanner) {
     return (
-      <div style={{ padding: 80, textAlign: 'center' }}>
-        <Spin size="large" />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Skeleton.Input active size="small" style={{ width: 220 }} />
+        <Skeleton active title={{ width: 260 }} paragraph={{ rows: 1 }} />
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+          <div style={{ flex: '1 1 340px', maxWidth: 420, background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 14, padding: 18 }}>
+            <Skeleton.Node active style={{ width: '100%', height: 240 }} />
+          </div>
+          <div style={{ flex: '999 1 380px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16 }}>
+              <Skeleton active paragraph={{ rows: 2 }} />
+            </div>
+            <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16 }}>
+              <Skeleton active paragraph={{ rows: 3 }} />
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -132,7 +146,7 @@ export function ProjectScannerView() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <Breadcrumb
         items={[
           { title: <Link href="/projects">Projects</Link> },
@@ -140,7 +154,7 @@ export function ProjectScannerView() {
           { title: 'Scanner' },
         ]}
       />
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
           <h1 className="page-title">{live ? 'Your scanner is ready' : 'Scanner paused'}</h1>
           <p className="page-subtitle">
@@ -150,19 +164,19 @@ export function ProjectScannerView() {
         <StatusPill state={live ? 'live' : 'paused'} />
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
         <section
           style={{
-            flex: '1 1 380px',
-            maxWidth: 460,
+            flex: '1 1 340px',
+            maxWidth: 420,
             background: '#fff',
             border: `1px solid ${colors.border}`,
-            borderRadius: 18,
-            padding: 28,
+            borderRadius: 14,
+            padding: 18,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: 20,
+            gap: 14,
           }}
         >
           <div
@@ -211,22 +225,22 @@ export function ProjectScannerView() {
           </div>
         </section>
 
-        <div style={{ flex: '999 1 420px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <section style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 14, padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <h2 style={{ margin: 0, fontSize: 16 }}>Share link</h2>
-            <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ flex: '999 1 380px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <section style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <h2 style={{ margin: 0, fontSize: 14 }}>Share link</h2>
+            <div style={{ display: 'flex', gap: 8 }}>
               <Input readOnly value={scanner.shareUrl} aria-label="Share link" />
-              <Button icon={<Copy size={16} />} onClick={copyLink}>Copy</Button>
+              <Button icon={<Copy size={15} />} onClick={copyLink}>Copy</Button>
             </div>
-            <div className="muted" style={{ display: 'flex', flexWrap: 'wrap', gap: 20, fontSize: 13 }}>
+            <div className="muted" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: 12 }}>
               <span>Encrypted <strong style={{ color: colors.graphite }}>{formatDate(project.encryptedAt)}</strong></span>
               <span>Files <strong style={{ color: colors.graphite }}>{project.files.length}</strong></span>
               <span>Opens in <strong style={{ color: colors.graphite }}>any mobile or desktop browser</strong></span>
             </div>
           </section>
 
-          <section style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 14, padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <h2 style={{ margin: 0, fontSize: 16 }}>Scanner style</h2>
+          <section style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <h2 style={{ margin: 0, fontSize: 14 }}>Scanner style</h2>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center' }}>
               <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                 <span className="muted" style={{ fontSize: 13 }}>Colour</span>
@@ -254,19 +268,19 @@ export function ProjectScannerView() {
             </div>
           </section>
 
-          <section style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 14, padding: 20, overflow: 'hidden' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <h2 style={{ margin: 0, fontSize: 16 }}>Recent scans</h2>
-              <Link href="/scanners" style={{ fontSize: 13, fontWeight: 500 }}>All scanners</Link>
+          <section style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16, overflow: 'hidden' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <h2 style={{ margin: 0, fontSize: 14 }}>Recent scans</h2>
+              <Link href="/scanners" style={{ fontSize: 12, fontWeight: 500 }}>All scanners</Link>
             </div>
             {events.length === 0 && (
-              <div className="muted" style={{ paddingTop: 12, borderTop: '1px solid #F1F1F3' }}>No scans yet.</div>
+              <div className="muted" style={{ paddingTop: 10, borderTop: '1px solid #F1F1F3' }}>No scans yet.</div>
             )}
             {events.map((ev) => {
               const r = RESULT_LABEL[ev.result];
               const color = r.ok ? colors.success : colors.danger;
               return (
-                <div key={ev.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderTop: '1px solid #F1F1F3', fontSize: 14 }}>
+                <div key={ev.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: '1px solid #F1F1F3', fontSize: 13 }}>
                   <span style={{ width: 8, height: 8, borderRadius: 4, background: color, flexShrink: 0 }} />
                   <span style={{ flex: 1, minWidth: 0 }}>{ev.device ?? 'Unknown device'}</span>
                   <span style={{ color, fontWeight: 500, minWidth: 150 }}>

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { App, Button, Segmented, Spin, Tooltip } from 'antd';
+import { App, Button, Segmented, Skeleton, Tooltip } from 'antd';
 import { QRCodeSVG } from 'qrcode.react';
 import { Copy, ExternalLink, Pause, Play, Plus } from 'lucide-react';
 import StatCard from '@/components/common/StatCard';
@@ -61,27 +61,28 @@ export function Scanners() {
   const visible = (scanners ?? []).filter((s) => filter === 'all' || s.status === filter.toUpperCase());
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
           <h1 className="page-title">Scanners</h1>
           <p className="page-subtitle">Every QR scanner you’ve generated, across all projects.</p>
         </div>
         <Link href="/projects">
-          <Button type="primary" size="large" icon={<Plus size={16} color={colors.lime} />}>
+          <Button type="primary" icon={<Plus size={15} color={colors.lime} />}>
             Generate for a project
           </Button>
         </Link>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
-        <StatCard label="Scanners" value={stats.total} />
-        <StatCard label="Live" value={stats.live} />
-        <StatCard label="Paused" value={stats.paused} />
-        <StatCard label="Total scans" value={stats.scans} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+        <StatCard label="Scanners" value={stats.total} loading={scanners === null} />
+        <StatCard label="Live" value={stats.live} loading={scanners === null} />
+        <StatCard label="Paused" value={stats.paused} loading={scanners === null} />
+        <StatCard label="Total scans" value={stats.scans} loading={scanners === null} />
       </div>
 
       <Segmented<Filter>
+        size="small"
         value={filter}
         onChange={setFilter}
         style={{ alignSelf: 'flex-start' }}
@@ -93,25 +94,37 @@ export function Scanners() {
       />
 
       {scanners === null ? (
-        <div style={{ padding: 60, textAlign: 'center' }}>
-          <Spin />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
+          {[1, 2, 3].map((k) => (
+            <div
+              key={k}
+              style={{
+                background: '#fff',
+                border: `1px solid ${colors.border}`,
+                borderRadius: 12,
+                padding: 14,
+              }}
+            >
+              <Skeleton active avatar={{ shape: 'square', size: 68 }} paragraph={{ rows: 2 }} />
+            </div>
+          ))}
         </div>
       ) : visible.length === 0 ? (
-        <div className="muted" style={{ padding: 40, textAlign: 'center', background: '#fff', borderRadius: 14 }}>
+        <div className="muted" style={{ padding: 28, textAlign: 'center', background: '#fff', borderRadius: 12 }}>
           No scanners yet. Encrypt a project, then generate its scanner.
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
           {visible.map((s) => (
             <article
               key={s.id}
               style={{
                 background: '#fff',
                 border: `1px solid ${colors.border}`,
-                borderRadius: 16,
-                padding: 16,
+                borderRadius: 12,
+                padding: 12,
                 display: 'flex',
-                gap: 14,
+                gap: 12,
                 alignItems: 'flex-start',
               }}
             >

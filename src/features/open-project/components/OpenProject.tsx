@@ -93,28 +93,28 @@ export function OpenProject() {
     }
   };
 
-  const card = { background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column' as const, gap: 12 };
-  const iconTile = { width: 44, height: 44, borderRadius: 12, background: colors.limeTint, display: 'flex', alignItems: 'center', justifyContent: 'center' };
+  const card = { background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column' as const, gap: 10 };
+  const iconTile = { width: 36, height: 36, borderRadius: 10, background: colors.limeTint, display: 'flex', alignItems: 'center', justifyContent: 'center' };
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: colors.bg }}>
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '16px clamp(16px, 4vw, 40px)', background: '#fff', borderBottom: `1px solid ${colors.border}` }}>
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '12px clamp(16px, 4vw, 32px)', background: '#fff', borderBottom: `1px solid ${colors.border}` }}>
         <Logo />
-        <span className="muted" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
-          <ShieldCheck size={16} color={colors.limeDark} /> Secure file sharing
+        <span className="muted" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
+          <ShieldCheck size={15} color={colors.limeDark} /> Secure file sharing
         </span>
       </header>
 
-      <main style={{ flex: 1, width: '100%', maxWidth: 1080, margin: '0 auto', padding: 'clamp(24px, 5vw, 56px) clamp(16px, 4vw, 32px)', display: 'flex', flexDirection: 'column', gap: 32 }}>
+      <main style={{ flex: 1, width: '100%', maxWidth: 960, margin: '0 auto', padding: 'clamp(16px, 4vw, 32px) clamp(14px, 3vw, 24px)', display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div style={{ textAlign: 'center' }}>
-          <h1 style={{ margin: 0, fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 600 }}>Open a Scanova project</h1>
-          <p className="muted" style={{ margin: '10px auto 0', maxWidth: 560, fontSize: 16, lineHeight: 1.55 }}>
+          <h1 style={{ margin: 0, fontSize: 'clamp(22px, 3vw, 30px)', fontWeight: 600 }}>Open a Scanova project</h1>
+          <p className="muted" style={{ margin: '6px auto 0', maxWidth: 520, fontSize: 13, lineHeight: 1.45 }}>
             On a laptop? Upload the QR image you received, hold it up to your webcam, or paste the link.
           </p>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'stretch' }}>
-          <div style={{ flex: '999 1 420px', display: 'flex' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'stretch' }}>
+          <div style={{ flex: '999 1 380px', display: 'flex' }}>
             <Upload.Dragger
               accept="image/*"
               showUploadList={false}
@@ -122,46 +122,46 @@ export function OpenProject() {
                 readImage(file);
                 return false;
               }}
-              style={{ background: '#F7FEE7', borderColor: '#84CC16', borderRadius: 20, width: '100%' }}
+              style={{ background: '#F7FEE7', borderColor: '#84CC16', borderRadius: 14, width: '100%' }}
             >
-              <div style={{ padding: '32px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-                <span style={{ width: 64, height: 64, borderRadius: 18, background: colors.graphite, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <QrCode size={30} color={colors.lime} />
+              <div style={{ padding: '20px 12px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+                <span style={{ width: 52, height: 52, borderRadius: 14, background: colors.graphite, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <QrCode size={24} color={colors.lime} />
                 </span>
-                <span className="display" style={{ fontWeight: 600, fontSize: 22 }}>Upload the QR image</span>
-                <span className="muted" style={{ fontSize: 14, lineHeight: 1.5 }}>
+                <span className="display" style={{ fontWeight: 600, fontSize: 18 }}>Upload the QR image</span>
+                <span className="muted" style={{ fontSize: 13, lineHeight: 1.45 }}>
                   Drag a screenshot or photo of the scanner here, or{' '}
                   <span style={{ color: colors.limeDark, fontWeight: 600 }}>browse files</span>
                 </span>
-                <span className="muted" style={{ fontSize: 12 }}>PNG, JPG or SVG</span>
+                <span className="muted" style={{ fontSize: 11 }}>PNG, JPG or SVG</span>
               </div>
             </Upload.Dragger>
           </div>
 
-          <div style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={card}>
-              <span style={iconTile}><Camera size={22} color={colors.limeDeep} /></span>
-              <h2 style={{ margin: 0, fontSize: 18 }}>Scan with webcam</h2>
-              <p className="muted" style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>
+              <span style={iconTile}><Camera size={18} color={colors.limeDeep} /></span>
+              <h2 style={{ margin: 0, fontSize: 15 }}>Scan with webcam</h2>
+              <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.45 }}>
                 Hold the printed code or your phone screen up to the camera.
               </p>
-              <div id={CAMERA_ID} style={{ width: '100%', borderRadius: 12, overflow: 'hidden', display: cameraOn ? 'block' : 'none' }} />
-              <Button size="large" onClick={cameraOn ? stopCamera : startCamera}>
+              <div id={CAMERA_ID} style={{ width: '100%', borderRadius: 10, overflow: 'hidden', display: cameraOn ? 'block' : 'none' }} />
+              <Button onClick={cameraOn ? stopCamera : startCamera}>
                 {cameraOn ? 'Turn off camera' : 'Turn on camera'}
               </Button>
             </div>
             <div style={card}>
-              <span style={iconTile}><Link2 size={22} color={colors.limeDeep} /></span>
-              <h2 style={{ margin: 0, fontSize: 18 }}>Paste the link</h2>
+              <span style={iconTile}><Link2 size={18} color={colors.limeDeep} /></span>
+              <h2 style={{ margin: 0, fontSize: 15 }}>Paste the link</h2>
               <div style={{ display: 'flex', gap: 8 }}>
-                <Input size="large" placeholder="https://…/s/…" aria-label="Project link" value={link} onChange={(e) => setLink(e.target.value)} onPressEnter={() => go(link)} />
-                <Button type="primary" size="large" onClick={() => go(link)}>Open</Button>
+                <Input placeholder="https://…/s/…" aria-label="Project link" value={link} onChange={(e) => setLink(e.target.value)} onPressEnter={() => go(link)} />
+                <Button type="primary" onClick={() => go(link)}>Open</Button>
               </div>
             </div>
           </div>
         </div>
 
-        <p className="muted" style={{ margin: 0, textAlign: 'center', fontSize: 14 }}>
+        <p className="muted" style={{ margin: 0, textAlign: 'center', fontSize: 12 }}>
           Have the code on your phone? Scanning it with the phone camera or Google Lens works too.
         </p>
       </main>

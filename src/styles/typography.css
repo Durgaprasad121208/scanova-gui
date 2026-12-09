@@ -1,0 +1,33 @@
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-family-display);
+  letter-spacing: -0.015em;
+  line-height: var(--line-height-tight);
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+}
+
+.page-subtitle {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+}
+
+.stat-value {
+  font-family: var(--font-family-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
+.muted {
+  color: var(--muted);
+}

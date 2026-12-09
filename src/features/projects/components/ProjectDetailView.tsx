@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { App, Breadcrumb, Button, Form, Input, Popconfirm, Spin, Steps, Upload } from 'antd';
+import { App, Breadcrumb, Button, Form, Input, Popconfirm, Skeleton, Steps, Upload } from 'antd';
 import type { UploadFile } from 'antd';
 import { KeyRound, Lock, QrCode, Trash2, Upload as UploadIcon } from 'lucide-react';
 import FileTypeBadge from '@/components/common/FileTypeBadge';
@@ -45,8 +45,23 @@ export function ProjectDetailView() {
 
   if (!project) {
     return (
-      <div style={{ padding: 80, textAlign: 'center' }}>
-        <Spin size="large" />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Skeleton.Input active size="small" style={{ width: 180 }} />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Skeleton active title={{ width: 240 }} paragraph={{ rows: 1, width: 160 }} />
+          <Skeleton.Button active />
+        </div>
+        <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: 14 }}>
+          <Skeleton active title={false} paragraph={{ rows: 1 }} />
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+          <div style={{ flex: '999 1 480px', background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16 }}>
+            <Skeleton active paragraph={{ rows: 5 }} />
+          </div>
+          <div style={{ flex: '1 1 280px', background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16 }}>
+            <Skeleton active paragraph={{ rows: 4 }} />
+          </div>
+        </div>
       </div>
     );
   }
@@ -78,10 +93,10 @@ export function ProjectDetailView() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <Breadcrumb items={[{ title: <Link href="/projects">Projects</Link> }, { title: project.name }]} />
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-end', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <div>
           <h1 className="page-title">{project.name}</h1>
           <p className="page-subtitle">
@@ -91,8 +106,7 @@ export function ProjectDetailView() {
         {!encrypted ? (
           <Button
             type="primary"
-            size="large"
-            icon={<Lock size={16} color={colors.lime} />}
+            icon={<Lock size={15} color={colors.lime} />}
             disabled={project.files.length === 0}
             onClick={() => setEncryptOpen(true)}
           >
@@ -101,8 +115,7 @@ export function ProjectDetailView() {
         ) : (
           <Button
             type="primary"
-            size="large"
-            icon={<QrCode size={16} color={colors.lime} />}
+            icon={<QrCode size={15} color={colors.lime} />}
             onClick={() => router.push(`/projects/${project.id}/scanner`)}
           >
             {project.scanner ? 'Open scanner' : 'Generate scanner'}
@@ -110,7 +123,7 @@ export function ProjectDetailView() {
         )}
       </div>
 
-      <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 14, padding: '18px 20px' }}>
+      <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: '12px 16px' }}>
         <Steps
           current={currentStep}
           size="small"
@@ -123,8 +136,8 @@ export function ProjectDetailView() {
         />
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
-        <section style={{ flex: '999 1 520px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
+        <section style={{ flex: '999 1 480px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
           {canUpload ? (
             <Upload.Dragger
               multiple
@@ -194,22 +207,22 @@ export function ProjectDetailView() {
             </div>
           )}
 
-          <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 14, overflow: 'hidden' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 20px' }}>
-              <h2 style={{ margin: 0, fontSize: 16 }}>Files · {project.files.length}</h2>
-              <span className="muted" style={{ fontSize: 13 }}>
+          <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, overflow: 'hidden' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 16px' }}>
+              <h2 style={{ margin: 0, fontSize: 14 }}>Files · {project.files.length}</h2>
+              <span className="muted" style={{ fontSize: 12 }}>
                 {formatBytes(project.totalBytes)} total
               </span>
             </div>
             {project.files.length === 0 && (
-              <div className="muted" style={{ padding: '24px 20px', borderTop: '1px solid #F1F1F3' }}>
+              <div className="muted" style={{ padding: '16px', borderTop: '1px solid #F1F1F3' }}>
                 No files yet. Upload the files you want to share.
               </div>
             )}
             {project.files.map((f) => (
               <div
                 key={f.id}
-                style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 20px', borderTop: '1px solid #F1F1F3' }}
+                style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 16px', borderTop: '1px solid #F1F1F3' }}
               >
                 <FileTypeBadge name={f.name} />
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -231,17 +244,17 @@ export function ProjectDetailView() {
 
         <aside
           style={{
-            flex: '1 1 300px',
+            flex: '1 1 280px',
             background: '#fff',
             border: `1px solid ${colors.border}`,
-            borderRadius: 14,
-            padding: 20,
+            borderRadius: 12,
+            padding: 16,
             display: 'flex',
             flexDirection: 'column',
-            gap: 12,
+            gap: 10,
           }}
         >
-          <h2 style={{ margin: 0, fontSize: 16 }}>Project details</h2>
+          <h2 style={{ margin: 0, fontSize: 14 }}>Project details</h2>
           <Form form={form} layout="vertical" requiredMark={false}>
             <Form.Item name="name" label="Project name" rules={[{ required: true }]}>
               <Input maxLength={200} />

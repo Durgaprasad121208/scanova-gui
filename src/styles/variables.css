@@ -7,4 +7,17 @@
   --bg: #f4f4f5;
   --border: #e4e4e7;
   --muted: #52525b;
+
+  --font-family-base: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
+  --font-family-display: var(--font-display), 'Space Grotesk', var(--font-inter), sans-serif;
+
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-base: 13px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.45;
 }
