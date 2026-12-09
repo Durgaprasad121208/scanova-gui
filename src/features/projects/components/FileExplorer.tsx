@@ -306,7 +306,7 @@ export function FileExplorer({
           </div>
 
           {/* Actions */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', flex: '1 1 auto', justifyContent: 'flex-end' }}>
             <Input
               size="small"
               type="search"
@@ -319,7 +319,7 @@ export function FileExplorer({
               placeholder="Search in folder"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              style={{ width: 170 }}
+              style={{ flex: '1 1 140px', maxWidth: 200, minWidth: 120 }}
             />
             <Button size="small" icon={<FolderPlus size={14} />} onClick={() => setNewFolderOpen(true)}>
               New folder
@@ -361,7 +361,7 @@ export function FileExplorer({
               padding: '6px 12px',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '6px 0' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '6px 4px', textAlign: 'center' }}>
               <UploadIcon size={16} color={colors.limeDark} />
               <span style={{ fontSize: 13, fontWeight: 500 }}>
                 Drop files here to upload into{' '}
@@ -379,10 +379,8 @@ export function FileExplorer({
 
         {/* Table Header */}
         <div
+          className="explorer-grid"
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr) 90px 110px 64px',
-            gap: 8,
             padding: '8px 14px',
             fontSize: 11,
             fontWeight: 600,
@@ -395,7 +393,7 @@ export function FileExplorer({
         >
           <span>Name</span>
           <span>Size</span>
-          <span>Modified</span>
+          <span className="explorer-col-modified">Modified</span>
           <span style={{ textAlign: 'right' }}>Actions</span>
         </div>
 
@@ -413,11 +411,8 @@ export function FileExplorer({
         {childFolders.map((folder) => (
           <div
             key={folder.fullPath}
+            className="explorer-grid"
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'minmax(0, 1fr) 90px 110px 64px',
-              gap: 8,
-              alignItems: 'center',
               padding: '9px 14px',
               borderBottom: '1px solid #F1F1F3',
             }}
@@ -480,7 +475,7 @@ export function FileExplorer({
             <span className="muted" style={{ fontSize: 12 }}>
               {folder.itemCount} {folder.itemCount === 1 ? 'item' : 'items'}
             </span>
-            <span className="muted" style={{ fontSize: 12 }}>
+            <span className="muted explorer-col-modified" style={{ fontSize: 12 }}>
               Folder
             </span>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
@@ -509,11 +504,8 @@ export function FileExplorer({
         {visibleFiles.map((f) => (
           <div
             key={f.id}
+            className="explorer-grid"
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'minmax(0, 1fr) 90px 110px 64px',
-              gap: 8,
-              alignItems: 'center',
               padding: '9px 14px',
               borderBottom: '1px solid #F1F1F3',
             }}
@@ -534,7 +526,7 @@ export function FileExplorer({
             <span className="muted" style={{ fontSize: 12 }}>
               {formatBytes(f.sizeBytes)}
             </span>
-            <span className="muted" style={{ fontSize: 12 }}>
+            <span className="muted explorer-col-modified" style={{ fontSize: 12 }}>
               {timeAgo(f.createdAt)}
             </span>
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -570,8 +562,10 @@ export function FileExplorer({
         <div
           style={{
             display: 'flex',
+            flexWrap: 'wrap',
             justifyContent: 'space-between',
             alignItems: 'center',
+            gap: 6,
             padding: '8px 14px',
             background: '#FAFAFA',
             fontSize: 12,

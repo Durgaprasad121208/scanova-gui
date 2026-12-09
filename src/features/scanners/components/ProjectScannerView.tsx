@@ -168,7 +168,8 @@ export function ProjectScannerView() {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
         <section
           style={{
-            flex: '1 1 340px',
+            flex: '1 1 300px',
+            width: '100%',
             maxWidth: 420,
             background: '#fff',
             border: `1px solid ${colors.border}`,
@@ -182,22 +183,23 @@ export function ProjectScannerView() {
         >
           <div
             ref={svgWrap}
+            className="qr-svg-wrap"
             style={{
               width: '100%',
-              padding: withFrame ? 24 : 0,
-              borderRadius: 20,
+              padding: withFrame ? 18 : 0,
+              borderRadius: 16,
               background: withFrame ? scanner.color : 'transparent',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 16,
+              gap: 14,
               opacity: live ? 1 : 0.5,
             }}
           >
-            <div style={{ background: '#fff', padding: 16, borderRadius: 14 }}>
+            <div style={{ background: '#fff', padding: 12, borderRadius: 12, maxWidth: '100%' }}>
               <QRCodeSVG
                 value={scanner.shareUrl}
-                size={264}
+                size={240}
                 level="H"
                 fgColor={scanner.color}
                 imageSettings={imageSettings}
@@ -226,7 +228,7 @@ export function ProjectScannerView() {
           </div>
         </section>
 
-        <div style={{ flex: '999 1 380px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ flex: '999 1 320px', width: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <section style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h2 style={{ margin: 0, fontSize: 14 }}>Share link</h2>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -281,13 +283,13 @@ export function ProjectScannerView() {
               const r = RESULT_LABEL[ev.result];
               const color = r.ok ? colors.success : colors.danger;
               return (
-                <div key={ev.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: '1px solid #F1F1F3', fontSize: 13 }}>
+                <div key={ev.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 0', borderTop: '1px solid #F1F1F3', fontSize: 13 }}>
                   <span style={{ width: 8, height: 8, borderRadius: 4, background: color, flexShrink: 0 }} />
-                  <span style={{ flex: 1, minWidth: 0 }}>{ev.device ?? 'Unknown device'}</span>
-                  <span style={{ color, fontWeight: 500, minWidth: 150 }}>
+                  <span style={{ flex: '1 1 140px', minWidth: 0 }}>{ev.device ?? 'Unknown device'}</span>
+                  <span style={{ color, fontWeight: 500 }}>
                     {r.text}{ev.detail ? ` · ${ev.detail}` : ''}
                   </span>
-                  <span className="muted" style={{ minWidth: 90, textAlign: 'right' }}>{timeAgo(ev.createdAt)}</span>
+                  <span className="muted" style={{ marginLeft: 'auto', fontSize: 12 }}>{timeAgo(ev.createdAt)}</span>
                 </div>
               );
             })}

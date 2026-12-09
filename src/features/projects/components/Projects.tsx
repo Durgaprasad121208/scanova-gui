@@ -158,25 +158,27 @@ function ProjectsView() {
         </Button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+      <div className="stat-grid">
         <StatCard label="Projects" value={summary?.projects ?? '—'} loading={loading && !summary} />
         <StatCard label="Encrypted" value={summary?.encryptedProjects ?? '—'} loading={loading && !summary} />
         <StatCard label="Live scanners" value={summary?.liveScanners ?? '—'} loading={loading && !summary} />
         <StatCard label="Scans · last 7 days" value={summary?.scansLast7Days ?? '—'} loading={loading && !summary} />
       </div>
 
-      <Segmented<Filter>
-        size="small"
-        value={filter}
-        onChange={setFilter}
-        style={{ alignSelf: 'flex-start' }}
-        options={[
-          { value: 'all', label: `All · ${projects.length}` },
-          { value: 'draft', label: `Draft · ${counts.draft}` },
-          { value: 'encrypted', label: `Encrypted · ${counts.encrypted}` },
-          { value: 'live', label: `Scanner live · ${counts.live}` },
-        ]}
-      />
+      <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
+        <Segmented<Filter>
+          size="small"
+          value={filter}
+          onChange={setFilter}
+          style={{ alignSelf: 'flex-start' }}
+          options={[
+            { value: 'all', label: `All · ${projects.length}` },
+            { value: 'draft', label: `Draft · ${counts.draft}` },
+            { value: 'encrypted', label: `Encrypted · ${counts.encrypted}` },
+            { value: 'live', label: `Scanner live · ${counts.live}` },
+          ]}
+        />
+      </div>
 
       <div style={{ background: '#fff', border: '1px solid #E4E4E7', borderRadius: 12, overflow: 'hidden' }}>
         {loading && projects.length === 0 ? (

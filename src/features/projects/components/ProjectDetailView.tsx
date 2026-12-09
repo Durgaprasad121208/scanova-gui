@@ -145,7 +145,7 @@ export function ProjectDetailView() {
             {project.clientName ? `${project.clientName} · ` : ''}created {formatDate(project.createdAt)}
           </p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
           <Button icon={<KeyRound size={14} />} onClick={() => setPasswordsOpen(true)}>
             Passwords
           </Button>
@@ -170,7 +170,7 @@ export function ProjectDetailView() {
         </div>
       </div>
 
-      <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: '12px 16px' }}>
+      <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: '12px 16px', overflowX: 'auto' }}>
         <Steps
           current={currentStep}
           onChange={handleStepChange}
@@ -185,7 +185,7 @@ export function ProjectDetailView() {
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
-        <section style={{ flex: '999 1 540px', minWidth: 0 }}>
+        <section style={{ flex: '999 1 480px', width: '100%', minWidth: 0 }}>
           <FileExplorer
             projectId={project.id}
             files={project.files}
@@ -205,6 +205,7 @@ export function ProjectDetailView() {
         <aside
           style={{
             flex: '1 1 280px',
+            width: '100%',
             background: '#fff',
             border: `1px solid ${colors.border}`,
             borderRadius: 12,

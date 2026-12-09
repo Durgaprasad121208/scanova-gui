@@ -139,15 +139,15 @@ export function ViewerFilePreview() {
         )}
       </main>
 
-      <footer style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '12px clamp(12px, 3vw, 24px) 20px', borderTop: `1px solid ${colors.graphite2}` }}>
-        <Button disabled={!prev} icon={<ChevronLeft size={16} />} style={iconBtn} onClick={() => prev && router.push(`/s/${slug}/files/${prev.id}`)}>
-          Previous file
+      <footer style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '10px clamp(12px, 3vw, 24px) 16px', borderTop: `1px solid ${colors.graphite2}` }}>
+        <Button size="small" disabled={!prev} icon={<ChevronLeft size={15} />} style={iconBtn} onClick={() => prev && router.push(`/s/${slug}/files/${prev.id}`)}>
+          Previous
         </Button>
-        <span style={{ alignSelf: 'center', fontSize: 13, color: '#A1A1AA' }}>
+        <span style={{ fontSize: 12, color: '#A1A1AA' }}>
           {index + 1} of {files.length}
         </span>
-        <Button disabled={!next} style={iconBtn} onClick={() => next && router.push(`/s/${slug}/files/${next.id}`)}>
-          Next file <ChevronRight size={16} />
+        <Button size="small" disabled={!next} style={iconBtn} onClick={() => next && router.push(`/s/${slug}/files/${next.id}`)}>
+          Next <ChevronRight size={15} />
         </Button>
       </footer>
     </div>

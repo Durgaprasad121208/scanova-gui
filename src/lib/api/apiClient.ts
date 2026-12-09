@@ -1,7 +1,7 @@
 import { clearAdminSession, getAdminToken } from '../session';
 import { ApiError, toApiError } from './apiError';
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080').replace(/\/$/, '');
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'https://api.enggis.com/api/scanova').replace(/\/$/, '');
 export const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 
 export interface RequestOptions {

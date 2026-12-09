@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-export const BACKEND_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080').replace(/\/$/, '');
+export const BACKEND_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'https://api.enggis.com/api/scanova').replace(/\/$/, '');
 
 export interface ProxyOptions {
   targetPath: string;

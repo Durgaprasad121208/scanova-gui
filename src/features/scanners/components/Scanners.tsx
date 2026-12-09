@@ -74,24 +74,26 @@ export function Scanners() {
         </Link>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+      <div className="stat-grid">
         <StatCard label="Scanners" value={stats.total} loading={scanners === null} />
         <StatCard label="Live" value={stats.live} loading={scanners === null} />
         <StatCard label="Paused" value={stats.paused} loading={scanners === null} />
         <StatCard label="Total scans" value={stats.scans} loading={scanners === null} />
       </div>
 
-      <Segmented<Filter>
-        size="small"
-        value={filter}
-        onChange={setFilter}
-        style={{ alignSelf: 'flex-start' }}
-        options={[
-          { value: 'all', label: `All · ${stats.total}` },
-          { value: 'live', label: `Live · ${stats.live}` },
-          { value: 'paused', label: `Paused · ${stats.paused}` },
-        ]}
-      />
+      <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
+        <Segmented<Filter>
+          size="small"
+          value={filter}
+          onChange={setFilter}
+          style={{ alignSelf: 'flex-start' }}
+          options={[
+            { value: 'all', label: `All · ${stats.total}` },
+            { value: 'live', label: `Live · ${stats.live}` },
+            { value: 'paused', label: `Paused · ${stats.paused}` },
+          ]}
+        />
+      </div>
 
       {scanners === null ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
