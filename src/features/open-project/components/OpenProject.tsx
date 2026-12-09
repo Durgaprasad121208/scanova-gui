@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { App, Button, Input, Upload } from 'antd';
+import { Button, Input, Upload } from 'antd';
 import { Camera, Link2, QrCode, ShieldCheck } from 'lucide-react';
 import Logo from '@/components/common/Logo';
 import { slugFromScan } from '@/lib/format';
+import { notify } from '@/lib/utils/notification';
 import { colors } from '@/providers/theme/themeConfig';
 
 const CAMERA_ID = 'scanova-camera';
@@ -24,7 +25,6 @@ type Html5QrcodeInstance = {
  */
 export function OpenProject() {
   const router = useRouter();
-  const { message } = App.useApp();
   const [link, setLink] = useState('');
   const [cameraOn, setCameraOn] = useState(false);
   const scannerRef = useRef<Html5QrcodeInstance | null>(null);
@@ -32,7 +32,7 @@ export function OpenProject() {
   const go = (value: string) => {
     const slug = slugFromScan(value);
     if (!slug) {
-      message.error('That doesn’t look like a Scanova code or link.');
+      notify.error('That doesn’t look like a Scanova code or link.');
       return false;
     }
     router.push(`/s/${slug}`);
@@ -67,7 +67,7 @@ export function OpenProject() {
         () => undefined,
       );
     } catch {
-      message.error('Couldn’t open the camera. Check that this site is allowed to use it.');
+      notify.error('Couldn’t open the camera. Check that this site is allowed to use it.');
       stopCamera();
     }
   };
@@ -87,7 +87,7 @@ export function OpenProject() {
       const text = await reader.scanFile(file, false);
       go(text);
     } catch {
-      message.error('No code found in that image. Try a clearer screenshot or photo.');
+      notify.error('No code found in that image. Try a clearer screenshot or photo.');
     } finally {
       reader.clear();
     }

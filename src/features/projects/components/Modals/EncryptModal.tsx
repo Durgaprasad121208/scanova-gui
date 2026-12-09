@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { App, Button, Form, Input, Modal } from 'antd';
+import { Button, Form, Input, Modal } from 'antd';
 import { Info, Lock } from 'lucide-react';
 import { errorMessage } from '@/lib/api';
 import { generatePassword, passwordStrength } from '@/lib/password';
+import { notify } from '@/lib/utils/notification';
 import { colors } from '@/providers/theme/themeConfig';
 import { projectService } from '../../services/projectService';
 import type { ProjectDetail } from '../../types/project.types';
@@ -20,7 +21,6 @@ export function EncryptModal({ project, open, onClose, onEncrypted }: Props) {
   const [form] = Form.useForm<{ password: string; confirm: string }>();
   const password = Form.useWatch('password', form) ?? '';
   const [saving, setSaving] = useState(false);
-  const { message } = App.useApp();
   const strength = passwordStrength(password);
 
   const submit = async () => {
@@ -28,11 +28,11 @@ export function EncryptModal({ project, open, onClose, onEncrypted }: Props) {
     setSaving(true);
     try {
       const updated = await projectService.encrypt(project.id, values.password);
-      message.success('Project encrypted');
+      notify.success('Project encrypted');
       form.resetFields();
       onEncrypted(updated);
     } catch (e) {
-      message.error(errorMessage(e));
+      notify.error(errorMessage(e));
     } finally {
       setSaving(false);
     }

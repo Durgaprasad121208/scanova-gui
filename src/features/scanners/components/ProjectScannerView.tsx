@@ -12,6 +12,7 @@ import type { ProjectDetail, ScanEvent, ScanResult } from '@/features/projects';
 import { errorMessage } from '@/lib/api';
 import { formatDate, timeAgo } from '@/lib/format';
 import { downloadDataUrl, framedPng, lockBadge, printPng, safeFileName } from '@/lib/qr';
+import { notify } from '@/lib/utils/notification';
 import { colors } from '@/providers/theme/themeConfig';
 import { scannerService } from '../services/scannerService';
 import type { Scanner } from '../types/scanner.types';
@@ -33,7 +34,7 @@ const RESULT_LABEL: Record<ScanResult, { text: string; ok: boolean }> = {
 
 export function ProjectScannerView() {
   const { id } = useParams<{ id: string }>();
-  const { message, modal } = App.useApp();
+  const { modal } = App.useApp();
   const [project, setProject] = useState<ProjectDetail | null>(null);
   const [scanner, setScanner] = useState<Scanner | null>(null);
   const [events, setEvents] = useState<ScanEvent[]>([]);
@@ -121,7 +122,7 @@ export function ProjectScannerView() {
     try {
       setScanner(await scannerService.update(project.id, changes));
     } catch (e) {
-      message.error(errorMessage(e));
+      notify.error(errorMessage(e));
     }
   };
 
@@ -133,16 +134,16 @@ export function ProjectScannerView() {
       onOk: async () => {
         try {
           setScanner(await scannerService.regenerate(project.id));
-          message.success('New scanner generated');
+          notify.success('New scanner generated');
         } catch (e) {
-          message.error(errorMessage(e));
+          notify.error(errorMessage(e));
         }
       },
     });
 
   const copyLink = async () => {
     await navigator.clipboard.writeText(scanner.shareUrl);
-    message.success('Link copied');
+    notify.success('Link copied');
   };
 
   return (

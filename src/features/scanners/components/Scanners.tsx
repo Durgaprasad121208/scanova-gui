@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { App, Button, Segmented, Skeleton, Tooltip } from 'antd';
+import { Button, Segmented, Skeleton, Tooltip } from 'antd';
 import { QRCodeSVG } from 'qrcode.react';
 import { Copy, ExternalLink, Pause, Play, Plus } from 'lucide-react';
 import StatCard from '@/components/common/StatCard';
 import StatusPill from '@/components/common/StatusPill';
 import { errorMessage } from '@/lib/api';
 import { timeAgo } from '@/lib/format';
+import { notify } from '@/lib/utils/notification';
 import { colors } from '@/providers/theme/themeConfig';
 import { scannerService } from '../services/scannerService';
 import type { Scanner } from '../types/scanner.types';
@@ -16,7 +17,6 @@ import type { Scanner } from '../types/scanner.types';
 type Filter = 'all' | 'live' | 'paused';
 
 export function Scanners() {
-  const { message } = App.useApp();
   const [scanners, setScanners] = useState<Scanner[] | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
 
@@ -24,7 +24,7 @@ export function Scanners() {
     try {
       setScanners(await scannerService.list());
     } catch (e) {
-      message.error(errorMessage(e));
+      notify.error(errorMessage(e));
       setScanners([]);
     }
   };
@@ -49,13 +49,13 @@ export function Scanners() {
       const updated = await scannerService.update(s.projectId, { status: s.status === 'LIVE' ? 'PAUSED' : 'LIVE' });
       setScanners((list) => (list ?? []).map((x) => (x.id === updated.id ? updated : x)));
     } catch (e) {
-      message.error(errorMessage(e));
+      notify.error(errorMessage(e));
     }
   };
 
   const copy = async (s: Scanner) => {
     await navigator.clipboard.writeText(s.shareUrl);
-    message.success('Link copied');
+    notify.success('Link copied');
   };
 
   const visible = (scanners ?? []).filter((s) => filter === 'all' || s.status === filter.toUpperCase());

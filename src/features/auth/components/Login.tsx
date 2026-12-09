@@ -2,14 +2,14 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { App, Button, Form, Input } from 'antd';
+import { Button, Form, Input } from 'antd';
 import Logo from '@/components/common/Logo';
 import { errorMessage } from '@/lib/api';
+import { notify } from '@/lib/utils/notification';
 import { authService } from '../services/authService';
 
 export function Login() {
   const router = useRouter();
-  const { message } = App.useApp();
   const [loading, setLoading] = useState(false);
 
   const onFinish = async (values: { email: string; password: string }) => {
@@ -18,7 +18,7 @@ export function Login() {
       await authService.login(values.email, values.password);
       router.replace('/projects');
     } catch (e) {
-      message.error(errorMessage(e, 'Could not sign in'));
+      notify.error(errorMessage(e, 'Could not sign in'));
     } finally {
       setLoading(false);
     }

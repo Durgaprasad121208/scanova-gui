@@ -2,6 +2,7 @@ import { DASHBOARD_ENDPOINTS, PROJECT_ENDPOINTS } from '@/constants/endpoints';
 import {
   DeleteAPIRequest,
   GetAPIRequest,
+  PatchAPIRequest,
   PostAPIRequest,
   PutAPIRequest,
   uploadWithProgress,
@@ -44,9 +45,18 @@ export const projectService = {
     }),
 
   /** For an encrypted project the password is required so new files can be encrypted. */
-  uploadFiles(id: string, files: File[], onProgress: (percent: number) => void, password?: string) {
+  uploadFiles(
+    id: string,
+    files: File[],
+    onProgress: (percent: number) => void,
+    password?: string,
+    folderPath?: string,
+  ) {
     const form = new FormData();
     files.forEach((f) => form.append('files', f));
+    if (folderPath) {
+      form.append('folderPath', folderPath);
+    }
     return uploadWithProgress<ProjectFile[]>(
       PROJECT_ENDPOINTS.FILES(id),
       form,
@@ -58,6 +68,23 @@ export const projectService = {
   deleteFile: (id: string, fileId: string) =>
     DeleteAPIRequest<void>({
       url: PROJECT_ENDPOINTS.FILE_BY_ID(id, fileId),
+    }),
+
+  moveFile: (id: string, fileId: string, folderPath: string) =>
+    PatchAPIRequest<ProjectFile>({
+      url: PROJECT_ENDPOINTS.FILE_BY_ID(id, fileId),
+      data: { folderPath },
+    }),
+
+  createFolder: (id: string, folderPath: string) =>
+    PostAPIRequest<string[]>({
+      url: PROJECT_ENDPOINTS.FOLDERS(id),
+      data: { folderPath },
+    }),
+
+  deleteFolder: (id: string, path: string) =>
+    DeleteAPIRequest<string[]>({
+      url: PROJECT_ENDPOINTS.DELETE_FOLDER(id, path),
     }),
 
   encrypt: (id: string, password: string) =>

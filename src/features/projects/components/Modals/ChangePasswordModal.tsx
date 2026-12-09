@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { App, Form, Input, Modal } from 'antd';
+import { Form, Input, Modal } from 'antd';
 import { errorMessage } from '@/lib/api';
+import { notify } from '@/lib/utils/notification';
 import { projectService } from '../../services/projectService';
 
 export function ChangePasswordModal({
@@ -16,18 +17,17 @@ export function ChangePasswordModal({
 }) {
   const [form] = Form.useForm<{ currentPassword: string; newPassword: string; confirm: string }>();
   const [busy, setBusy] = useState(false);
-  const { message } = App.useApp();
 
   const submit = async () => {
     const v = await form.validateFields();
     setBusy(true);
     try {
       await projectService.changePassword(projectId, v.currentPassword, v.newPassword);
-      message.success('Password changed. Share the new password with your viewers.');
+      notify.success('Password changed. Share the new password with your viewers.');
       form.resetFields();
       onClose();
     } catch (e) {
-      message.error(errorMessage(e));
+      notify.error(errorMessage(e));
     } finally {
       setBusy(false);
     }

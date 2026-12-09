@@ -40,6 +40,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     method,
     headers: finalHeaders,
     body: body !== undefined ? JSON.stringify(body) : undefined,
+    cache: 'no-store',
   });
 
   if (!res.ok) {

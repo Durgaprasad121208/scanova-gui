@@ -11,8 +11,15 @@ export interface ViewerProject {
 export interface ViewerFile {
   id: string;
   name: string;
+  folderPath?: string | null;
   contentType: string | null;
   sizeBytes: number;
+}
+
+export interface ViewerFoldersResponse {
+  folders: string[];
+  rootFiles: ViewerFile[];
+  filesByFolder: Record<string, ViewerFile[]>;
 }
 
 export interface UnlockResponse {

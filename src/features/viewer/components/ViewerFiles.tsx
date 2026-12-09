@@ -3,20 +3,26 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { App, Button, Grid, Input, Segmented, Skeleton, Table } from 'antd';
+import { Button, Grid, Input, Segmented, Skeleton, Table } from 'antd';
 import type { TableColumnsType } from 'antd';
-import { Download, Lock, Search } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Download, Folder, Home, Lock, Search } from 'lucide-react';
 import FileTypeBadge from '@/components/common/FileTypeBadge';
 import Logo from '@/components/common/Logo';
 import { ApiError, errorMessage } from '@/lib/api';
 import { fileGroup, formatBytes } from '@/lib/format';
 import { clearViewerToken, getViewerSession } from '@/lib/session';
+import { notify } from '@/lib/utils/notification';
 import { colors } from '@/providers/theme/themeConfig';
 import { useViewerSession } from '../hooks/useViewerSession';
 import { viewerService } from '../services/viewerService';
 import type { ViewerFile } from '../types/viewer.types';
+import { ViewerMessage } from './ViewerMessage';
 
 type Filter = 'all' | 'documents' | 'drawings' | 'media';
+
+type ExplorerRow =
+  | { kind: 'folder'; id: string; name: string; fullPath: string; itemCount: number }
+  | { kind: 'file'; id: string; file: ViewerFile; folderPath: string };
 
 function useCountdown(slug: string) {
   const [left, setLeft] = useState('');
@@ -39,45 +45,115 @@ function useCountdown(slug: string) {
 export function ViewerFiles() {
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
-  const { message } = App.useApp();
   const screens = Grid.useBreakpoint();
   const { token, project } = useViewerSession(slug);
   const [files, setFiles] = useState<ViewerFile[] | null>(null);
+  const [backendFolders, setBackendFolders] = useState<string[]>([]);
+  const [paused, setPaused] = useState(false);
+  const [currentPath, setCurrentPath] = useState('');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const countdown = useCountdown(slug);
 
   useEffect(() => {
     if (!token) return;
-    viewerService
-      .files(slug, token)
-      .then(setFiles)
+    Promise.all([viewerService.files(slug, token), viewerService.folders(slug, token)])
+      .then(([fileList, folderData]) => {
+        setPaused(false);
+        setFiles(fileList);
+        setBackendFolders(folderData.folders ?? []);
+      })
       .catch((e) => {
         if (e instanceof ApiError && e.status === 401) {
           clearViewerToken(slug);
           router.replace(`/s/${slug}`);
+        } else if (e instanceof ApiError && e.code === 'SCANNER_PAUSED') {
+          setPaused(true);
         } else {
-          message.error(errorMessage(e));
+          notify.error(errorMessage(e));
           setFiles([]);
         }
       });
-  }, [slug, token, router, message]);
+  }, [slug, token, router]);
 
-  const visible = useMemo(
+  const normalizedFiles = useMemo(
     () =>
-      (files ?? []).filter(
-        (f) =>
-          f.name.toLowerCase().includes(query.toLowerCase()) &&
-          (filter === 'all' || fileGroup(f.name, f.contentType) === filter),
-      ),
-    [files, query, filter],
+      (files ?? []).map((f) => ({
+        ...f,
+        resolvedFolder: (f.folderPath ?? '').replace(/^\/+|\/+$/g, ''),
+      })),
+    [files],
   );
+
+  const allFolders = useMemo(() => {
+    const set = new Set<string>(
+      backendFolders.map((f) => f.replace(/^\/+|\/+$/g, '')).filter(Boolean),
+    );
+    normalizedFiles.forEach((f) => {
+      if (f.resolvedFolder) {
+        const parts = f.resolvedFolder.split('/');
+        parts.forEach((_, idx) => set.add(parts.slice(0, idx + 1).join('/')));
+      }
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [backendFolders, normalizedFiles]);
+
+  const hasFolders = allFolders.length > 0;
+  const isSearchingOrFiltering = query.trim().length > 0 || filter !== 'all';
+
+  const rows = useMemo<ExplorerRow[]>(() => {
+    if (isSearchingOrFiltering) {
+      const q = query.trim().toLowerCase();
+      return normalizedFiles
+        .filter(
+          (f) =>
+            (!q || f.name.toLowerCase().includes(q) || f.resolvedFolder.toLowerCase().includes(q)) &&
+            (filter === 'all' || fileGroup(f.name, f.contentType) === filter),
+        )
+        .map((f) => ({ kind: 'file', id: f.id, file: f, folderPath: f.resolvedFolder }));
+    }
+
+    const prefix = currentPath ? `${currentPath}/` : '';
+    const folderRows: ExplorerRow[] = [];
+    allFolders.forEach((folder) => {
+      if (!folder.startsWith(prefix)) return;
+      const rest = folder.slice(prefix.length);
+      if (!rest || rest.includes('/')) return;
+      const itemCount = normalizedFiles.filter(
+        (f) => f.resolvedFolder === folder || f.resolvedFolder.startsWith(`${folder}/`),
+      ).length;
+      folderRows.push({
+        kind: 'folder',
+        id: `folder:${folder}`,
+        name: rest,
+        fullPath: folder,
+        itemCount,
+      });
+    });
+
+    const fileRows: ExplorerRow[] = normalizedFiles
+      .filter((f) => f.resolvedFolder === currentPath)
+      .map((f) => ({ kind: 'file', id: f.id, file: f, folderPath: f.resolvedFolder }));
+
+    return [...folderRows, ...fileRows];
+  }, [isSearchingOrFiltering, normalizedFiles, query, filter, currentPath, allFolders]);
+
+  const breadcrumbs = useMemo(() => (currentPath ? currentPath.split('/') : []), [currentPath]);
 
   const lock = async () => {
     if (token) await viewerService.lock(slug, token).catch(() => undefined);
     clearViewerToken(slug);
     router.replace(`/s/${slug}`);
   };
+
+  if (paused) {
+    return (
+      <ViewerMessage
+        title="This project is paused"
+        text="The owner has paused this code for now. Ask them when it will be available again."
+      />
+    );
+  }
 
   if (!token || files === null) {
     return (
@@ -99,38 +175,94 @@ export function ViewerFiles() {
   const totalBytes = files.reduce((s, f) => s + f.sizeBytes, 0);
   const downloadButton = (f: ViewerFile, label?: string) => (
     <a href={viewerService.contentUrl(slug, f.id, token, true)} aria-label={`Download ${f.name}`}>
-      <Button icon={<Download size={16} />} style={label ? { background: colors.limeTint, color: colors.limeDeep, border: 0 } : undefined}>
+      <Button icon={<Download size={15} />} style={label ? { background: colors.limeTint, color: colors.limeDeep, border: 0 } : undefined}>
         {label}
       </Button>
     </a>
   );
 
-  const columns: TableColumnsType<ViewerFile> = [
+  const columns: TableColumnsType<ExplorerRow> = [
     {
       title: 'Name',
       key: 'name',
-      render: (_, f) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <FileTypeBadge name={f.name} />
-          <Link href={`/s/${slug}/files/${f.id}`} style={{ color: colors.graphite, fontWeight: 500 }}>
-            {f.name}
-          </Link>
-        </div>
-      ),
+      render: (_, row) =>
+        row.kind === 'folder' ? (
+          <button
+            type="button"
+            onClick={() => setCurrentPath(row.fullPath)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              background: 'none',
+              border: 0,
+              padding: 0,
+              cursor: 'pointer',
+              textAlign: 'left',
+            }}
+          >
+            <span
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 8,
+                background: '#FEF3C7',
+                color: '#B45309',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Folder size={17} />
+            </span>
+            <span style={{ color: colors.graphite, fontWeight: 600 }}>{row.name}</span>
+          </button>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <FileTypeBadge name={row.file.name} />
+            <div style={{ minWidth: 0 }}>
+              <Link href={`/s/${slug}/files/${row.file.id}`} style={{ color: colors.graphite, fontWeight: 500 }}>
+                {row.file.name}
+              </Link>
+              {isSearchingOrFiltering && row.folderPath && (
+                <div className="muted" style={{ fontSize: 11 }}>
+                  {row.folderPath}
+                </div>
+              )}
+            </div>
+          </div>
+        ),
     },
-    { title: 'Size', key: 'size', render: (_, f) => <span className="muted">{formatBytes(f.sizeBytes)}</span> },
+    {
+      title: 'Size',
+      key: 'size',
+      render: (_, row) =>
+        row.kind === 'folder' ? (
+          <span className="muted">
+            {row.itemCount} {row.itemCount === 1 ? 'file' : 'files'}
+          </span>
+        ) : (
+          <span className="muted">{formatBytes(row.file.sizeBytes)}</span>
+        ),
+    },
     {
       title: 'Actions',
       key: 'actions',
       align: 'right',
-      render: (_, f) => (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-          <Link href={`/s/${slug}/files/${f.id}`}>
-            <Button>Preview</Button>
-          </Link>
-          {downloadButton(f, 'Download')}
-        </div>
-      ),
+      render: (_, row) =>
+        row.kind === 'folder' ? (
+          <Button size="small" onClick={() => setCurrentPath(row.fullPath)}>
+            Open
+          </Button>
+        ) : (
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <Link href={`/s/${slug}/files/${row.file.id}`}>
+              <Button>Preview</Button>
+            </Link>
+            {downloadButton(row.file, 'Download')}
+          </div>
+        ),
     },
   ];
 
@@ -166,17 +298,18 @@ export function ViewerFiles() {
           </a>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
           <Input
-            prefix={<Search size={16} color={colors.muted} />}
+            prefix={<Search size={15} color={colors.muted} />}
             placeholder="Search files"
             aria-label="Search files"
             allowClear
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            style={{ maxWidth: 380, flex: '1 1 240px' }}
+            style={{ maxWidth: 340, flex: '1 1 220px' }}
           />
           <Segmented<Filter>
+            size="small"
             value={filter}
             onChange={setFilter}
             options={[
@@ -188,23 +321,132 @@ export function ViewerFiles() {
           />
         </div>
 
+        {hasFolders && !isSearchingOrFiltering && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            {currentPath && (
+              <Button
+                size="small"
+                type="text"
+                icon={<ArrowLeft size={14} />}
+                aria-label="Go up one folder"
+                onClick={() => {
+                  const parts = currentPath.split('/');
+                  parts.pop();
+                  setCurrentPath(parts.join('/'));
+                }}
+              />
+            )}
+            <button
+              type="button"
+              onClick={() => setCurrentPath('')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                background: 'none',
+                border: 0,
+                cursor: 'pointer',
+                padding: '2px 6px',
+                borderRadius: 6,
+                fontSize: 13,
+                fontWeight: currentPath === '' ? 600 : 500,
+                color: currentPath === '' ? colors.graphite : colors.muted,
+              }}
+            >
+              <Home size={14} />
+              All files
+            </button>
+            {breadcrumbs.map((segment, idx) => {
+              const target = breadcrumbs.slice(0, idx + 1).join('/');
+              const isLast = idx === breadcrumbs.length - 1;
+              return (
+                <span key={target} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <ChevronRight size={13} color={colors.muted} />
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPath(target)}
+                    style={{
+                      background: 'none',
+                      border: 0,
+                      cursor: 'pointer',
+                      padding: '2px 6px',
+                      borderRadius: 6,
+                      fontSize: 13,
+                      fontWeight: isLast ? 600 : 500,
+                      color: isLast ? colors.graphite : colors.muted,
+                    }}
+                  >
+                    {segment}
+                  </button>
+                </span>
+              );
+            })}
+          </div>
+        )}
+
         {screens.md ? (
-          <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 16, overflow: 'hidden' }}>
-            <Table<ViewerFile> rowKey="id" columns={columns} dataSource={visible} pagination={false} locale={{ emptyText: 'No files match' }} />
+          <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, overflow: 'hidden' }}>
+            <Table<ExplorerRow> rowKey="id" columns={columns} dataSource={rows} pagination={false} locale={{ emptyText: 'No files match' }} />
           </div>
         ) : (
-          <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 18 }}>
-            {visible.length === 0 && <div className="muted" style={{ padding: 20 }}>No files match</div>}
-            {visible.map((f) => (
-              <div key={f.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderBottom: '1px solid #F1F1F3' }}>
-                <FileTypeBadge name={f.name} size={44} />
-                <Link href={`/s/${slug}/files/${f.id}`} style={{ flex: 1, minWidth: 0, color: colors.graphite }}>
-                  <div style={{ fontSize: 14, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}</div>
-                  <div className="muted" style={{ fontSize: 12 }}>{formatBytes(f.sizeBytes)}</div>
-                </Link>
-                {downloadButton(f)}
-              </div>
-            ))}
+          <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 14 }}>
+            {rows.length === 0 && <div className="muted" style={{ padding: 16 }}>No files match</div>}
+            {rows.map((row) =>
+              row.kind === 'folder' ? (
+                <button
+                  key={row.id}
+                  type="button"
+                  onClick={() => setCurrentPath(row.fullPath)}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '10px 14px',
+                    border: 0,
+                    borderBottom: '1px solid #F1F1F3',
+                    background: 'transparent',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: 10,
+                      background: '#FEF3C7',
+                      color: '#B45309',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Folder size={18} />
+                  </span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: colors.graphite }}>{row.name}</div>
+                    <div className="muted" style={{ fontSize: 12 }}>
+                      {row.itemCount} {row.itemCount === 1 ? 'file' : 'files'}
+                    </div>
+                  </div>
+                  <ChevronRight size={16} color={colors.muted} />
+                </button>
+              ) : (
+                <div key={row.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', borderBottom: '1px solid #F1F1F3' }}>
+                  <FileTypeBadge name={row.file.name} size={38} />
+                  <Link href={`/s/${slug}/files/${row.file.id}`} style={{ flex: 1, minWidth: 0, color: colors.graphite }}>
+                    <div style={{ fontSize: 14, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.file.name}</div>
+                    <div className="muted" style={{ fontSize: 12 }}>
+                      {formatBytes(row.file.sizeBytes)}
+                      {isSearchingOrFiltering && row.folderPath ? ` · ${row.folderPath}` : ''}
+                    </div>
+                  </Link>
+                  {downloadButton(row.file)}
+                </div>
+              ),
+            )}
           </div>
         )}
       </main>

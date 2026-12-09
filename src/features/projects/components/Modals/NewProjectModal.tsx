@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { App, Form, Input, Modal } from 'antd';
+import { Form, Input, Modal } from 'antd';
 import { errorMessage } from '@/lib/api';
+import { notify } from '@/lib/utils/notification';
 import { projectService } from '../../services/projectService';
 import type { ProjectDetail, ProjectInput } from '../../types/project.types';
 
@@ -15,7 +16,6 @@ interface Props {
 export function NewProjectModal({ open, onClose, onCreated }: Props) {
   const [form] = Form.useForm<ProjectInput>();
   const [saving, setSaving] = useState(false);
-  const { message } = App.useApp();
 
   const submit = async () => {
     const values = await form.validateFields();
@@ -25,7 +25,7 @@ export function NewProjectModal({ open, onClose, onCreated }: Props) {
       form.resetFields();
       onCreated(project);
     } catch (e) {
-      message.error(errorMessage(e));
+      notify.error(errorMessage(e));
     } finally {
       setSaving(false);
     }

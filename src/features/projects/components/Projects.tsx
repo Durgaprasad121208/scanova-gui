@@ -10,6 +10,7 @@ import StatCard from '@/components/common/StatCard';
 import StatusPill, { projectState } from '@/components/common/StatusPill';
 import { errorMessage } from '@/lib/api';
 import { formatBytes, timeAgo } from '@/lib/format';
+import { notify } from '@/lib/utils/notification';
 import { projectService } from '../services/projectService';
 import type { DashboardSummary, ProjectSummary } from '../types/project.types';
 import { NewProjectModal } from './Modals/NewProjectModal';
@@ -19,7 +20,7 @@ type Filter = 'all' | 'draft' | 'encrypted' | 'live';
 function ProjectsView() {
   const router = useRouter();
   const query = (useSearchParams().get('q') ?? '').toLowerCase();
-  const { message, modal } = App.useApp();
+  const { modal } = App.useApp();
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -33,7 +34,7 @@ function ProjectsView() {
       setProjects(list);
       setSummary(dash);
     } catch (e) {
-      message.error(errorMessage(e));
+      notify.error(errorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -70,10 +71,10 @@ function ProjectsView() {
       onOk: async () => {
         try {
           await projectService.remove(p.id);
-          message.success('Project deleted');
+          notify.success('Project deleted');
           load();
         } catch (e) {
-          message.error(errorMessage(e));
+          notify.error(errorMessage(e));
         }
       },
     });

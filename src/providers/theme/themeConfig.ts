@@ -48,6 +48,16 @@ const theme: ThemeConfig = {
     },
     Button: { primaryShadow: 'none', fontWeight: 600 },
     Card: { borderRadiusLG: 12 },
+    Message: {
+      contentBg: colors.graphite,
+      colorText: '#FFFFFF',
+      colorSuccess: colors.lime,
+      colorError: '#F87171',
+      colorInfo: colors.lime,
+      colorWarning: '#FBBF24',
+      contentPadding: '8px 14px',
+      borderRadiusLG: 10,
+    },
     Table: { headerBg: '#FAFAFA', cellPaddingBlock: 10, cellPaddingInline: 14 },
   },
 };

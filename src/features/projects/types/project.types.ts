@@ -18,6 +18,7 @@ export interface ProjectSummary {
 export interface ProjectFile {
   id: string;
   name: string;
+  folderPath?: string | null;
   contentType: string | null;
   sizeBytes: number;
   encrypted: boolean;
@@ -36,6 +37,7 @@ export interface ProjectDetail {
   updatedAt: string;
   totalBytes: number;
   files: ProjectFile[];
+  folders?: string[];
   scanner: Scanner | null;
 }
 

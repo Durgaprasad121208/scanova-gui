@@ -60,6 +60,7 @@ export async function proxyApiRequest(
     if (contentType) responseHeaders.set('content-type', contentType);
     if (contentDisposition) responseHeaders.set('content-disposition', contentDisposition);
     if (contentLength) responseHeaders.set('content-length', contentLength);
+    responseHeaders.set('cache-control', 'no-store, no-cache, must-revalidate');
 
     return new NextResponse(response.body, {
       status: response.status,

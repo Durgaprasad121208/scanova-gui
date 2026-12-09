@@ -3,31 +3,32 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { App, Breadcrumb, Button, Form, Input, Popconfirm, Skeleton, Steps, Upload } from 'antd';
-import type { UploadFile } from 'antd';
-import { KeyRound, Lock, QrCode, Trash2, Upload as UploadIcon } from 'lucide-react';
-import FileTypeBadge from '@/components/common/FileTypeBadge';
+import { Breadcrumb, Button, Form, Input, Skeleton, Steps } from 'antd';
+import { Lock, QrCode } from 'lucide-react';
 import StatusPill, { projectState } from '@/components/common/StatusPill';
-import { ApiError, errorMessage } from '@/lib/api';
-import { formatBytes, formatDate, timeAgo } from '@/lib/format';
+import { errorMessage } from '@/lib/api';
+import { formatBytes, formatDate } from '@/lib/format';
+import { notify } from '@/lib/utils/notification';
 import { colors } from '@/providers/theme/themeConfig';
 import { projectService } from '../services/projectService';
 import type { ProjectDetail, ProjectInput } from '../types/project.types';
+import { FileExplorer } from './FileExplorer';
+import { ChangePasswordModal } from './Modals/ChangePasswordModal';
 import { EncryptModal } from './Modals/EncryptModal';
 import { PasswordPromptModal } from './Modals/PasswordPromptModal';
 
 export function ProjectDetailView() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { message } = App.useApp();
   const [form] = Form.useForm<ProjectInput>();
 
   const [project, setProject] = useState<ProjectDetail | null>(null);
-  const [uploads, setUploads] = useState<UploadFile[]>([]);
   const [encryptOpen, setEncryptOpen] = useState(false);
+  const [changePwOpen, setChangePwOpen] = useState(false);
   const [askPassword, setAskPassword] = useState(false);
   const [uploadPassword, setUploadPassword] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [selectedStep, setSelectedStep] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -35,9 +36,9 @@ export function ProjectDetailView() {
       setProject(p);
       form.setFieldsValue({ name: p.name, clientName: p.clientName ?? '', description: p.description ?? '' });
     } catch (e) {
-      message.error(errorMessage(e));
+      notify.error(errorMessage(e));
     }
-  }, [id, form, message]);
+  }, [id, form]);
 
   useEffect(() => {
     load();
@@ -68,16 +69,40 @@ export function ProjectDetailView() {
 
   const encrypted = project.status === 'ENCRYPTED';
   const canUpload = !encrypted || uploadPassword !== null;
-  const currentStep = !encrypted ? 1 : project.scanner ? 4 : 3;
+  const computedStep = !encrypted ? 1 : project.scanner ? 3 : 2;
+  const currentStep = selectedStep ?? computedStep;
+
+  const handleStepChange = (step: number) => {
+    setSelectedStep(step);
+    if (step === 2) {
+      if (!encrypted) {
+        if (project.files.length === 0) {
+          notify.info('Upload at least one file before encrypting the project.');
+          setSelectedStep(1);
+          return;
+        }
+        setEncryptOpen(true);
+      } else {
+        setChangePwOpen(true);
+      }
+    } else if (step === 3) {
+      if (!encrypted) {
+        notify.info('Encrypt the project first to generate a scanner.');
+        setSelectedStep(1);
+        return;
+      }
+      router.push(`/projects/${project.id}/scanner`);
+    }
+  };
 
   const saveDetails = async () => {
     const values = await form.validateFields();
     setSaving(true);
     try {
       setProject(await projectService.update(project.id, values));
-      message.success('Details saved');
+      notify.success('Details saved');
     } catch (e) {
-      message.error(errorMessage(e));
+      notify.error(errorMessage(e));
     } finally {
       setSaving(false);
     }
@@ -86,9 +111,10 @@ export function ProjectDetailView() {
   const deleteFile = async (fileId: string) => {
     try {
       await projectService.deleteFile(project.id, fileId);
+      notify.success('File removed');
       load();
     } catch (e) {
-      message.error(errorMessage(e));
+      notify.error(errorMessage(e));
     }
   };
 
@@ -126,120 +152,32 @@ export function ProjectDetailView() {
       <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: '12px 16px' }}>
         <Steps
           current={currentStep}
+          onChange={handleStepChange}
           size="small"
           items={[
-            { title: 'Create project' },
-            { title: 'Upload files' },
-            { title: 'Encrypt & password' },
-            { title: 'Generate scanner' },
+            { title: 'Create project', style: { cursor: 'pointer' } },
+            { title: 'Upload files', style: { cursor: 'pointer' } },
+            { title: 'Encrypt & password', style: { cursor: 'pointer' } },
+            { title: 'Generate scanner', style: { cursor: 'pointer' } },
           ]}
         />
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
-        <section style={{ flex: '999 1 480px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {canUpload ? (
-            <Upload.Dragger
-              multiple
-              fileList={uploads}
-              onChange={({ fileList }) => setUploads(fileList.filter((f) => f.status !== 'done'))}
-              customRequest={async ({ file, onProgress, onSuccess, onError }) => {
-                try {
-                  const result = await projectService.uploadFiles(
-                    project.id,
-                    [file as File],
-                    (percent) => onProgress?.({ percent }),
-                    uploadPassword ?? undefined,
-                  );
-                  onSuccess?.(result);
-                  load();
-                } catch (e) {
-                  if (e instanceof ApiError && e.code === 'WRONG_PASSWORD') setUploadPassword(null);
-                  message.error(errorMessage(e));
-                  onError?.(e as Error);
-                }
-              }}
-              style={{ background: '#F7FEE7', borderColor: '#84CC16', borderRadius: 16 }}
-            >
-              <div style={{ padding: '20px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-                <span
-                  style={{
-                    width: 52,
-                    height: 52,
-                    borderRadius: 14,
-                    background: colors.graphite,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <UploadIcon size={24} color={colors.lime} />
-                </span>
-                <span style={{ fontWeight: 600, fontSize: 16 }}>
-                  Drop files here or <span style={{ color: colors.limeDark }}>browse</span>
-                </span>
-                <span className="muted" style={{ fontSize: 13 }}>
-                  Any file type — PDF, DWG, XLSX, images, video, ZIP · up to 2 GB per file
-                </span>
-                {encrypted && (
-                  <span style={{ fontSize: 12, color: colors.limeDeep }}>New files are encrypted as they upload</span>
-                )}
-              </div>
-            </Upload.Dragger>
-          ) : (
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: 12,
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: 20,
-                borderRadius: 16,
-                border: `1px dashed ${colors.border}`,
-                background: '#fff',
-              }}
-            >
-              <span className="muted">This project is encrypted. Enter its password to add more files.</span>
-              <Button icon={<KeyRound size={16} />} onClick={() => setAskPassword(true)}>
-                Add files
-              </Button>
-            </div>
-          )}
-
-          <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, overflow: 'hidden' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 16px' }}>
-              <h2 style={{ margin: 0, fontSize: 14 }}>Files · {project.files.length}</h2>
-              <span className="muted" style={{ fontSize: 12 }}>
-                {formatBytes(project.totalBytes)} total
-              </span>
-            </div>
-            {project.files.length === 0 && (
-              <div className="muted" style={{ padding: '16px', borderTop: '1px solid #F1F1F3' }}>
-                No files yet. Upload the files you want to share.
-              </div>
-            )}
-            {project.files.map((f) => (
-              <div
-                key={f.id}
-                style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 16px', borderTop: '1px solid #F1F1F3' }}
-              >
-                <FileTypeBadge name={f.name} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {f.name}
-                  </div>
-                  <div className="muted" style={{ fontSize: 13 }}>
-                    {formatBytes(f.sizeBytes)} · {timeAgo(f.createdAt)}
-                    {f.encrypted ? ' · encrypted' : ''}
-                  </div>
-                </div>
-                <Popconfirm title="Remove this file?" okText="Remove" okButtonProps={{ danger: true }} onConfirm={() => deleteFile(f.id)}>
-                  <Button aria-label={`Remove ${f.name}`} icon={<Trash2 size={16} />} />
-                </Popconfirm>
-              </div>
-            ))}
-          </div>
+        <section style={{ flex: '999 1 540px', minWidth: 0 }}>
+          <FileExplorer
+            projectId={project.id}
+            files={project.files}
+            folders={project.folders}
+            totalBytes={project.totalBytes}
+            encrypted={encrypted}
+            canUpload={canUpload}
+            uploadPassword={uploadPassword}
+            onRequestPassword={() => setAskPassword(true)}
+            onPasswordInvalid={() => setUploadPassword(null)}
+            onRefresh={load}
+            onDeleteFile={deleteFile}
+          />
         </section>
 
         <aside
@@ -269,7 +207,7 @@ export function ProjectDetailView() {
               Save details
             </Button>
           </Form>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 12, borderTop: '1px solid #EFEFF1', fontSize: 14 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 10, borderTop: '1px solid #EFEFF1', fontSize: 13 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span className="muted">Status</span>
               <StatusPill state={projectState(project.status, project.scanner?.status ?? null)} />
@@ -284,7 +222,7 @@ export function ProjectDetailView() {
             </div>
           </div>
           {!encrypted && (
-            <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FFF6E5', color: '#6B4100', fontSize: 13, lineHeight: 1.5 }}>
+            <div style={{ padding: '10px 12px', borderRadius: 8, background: '#FFF6E5', color: '#6B4100', fontSize: 12, lineHeight: 1.45 }}>
               Viewers can’t open this project until you encrypt it and generate a scanner.
             </div>
           )}
@@ -300,15 +238,17 @@ export function ProjectDetailView() {
           router.push(`/projects/${project.id}/scanner`);
         }}
       />
+      <ChangePasswordModal projectId={project.id} open={changePwOpen} onClose={() => setChangePwOpen(false)} />
       <PasswordPromptModal
         open={askPassword}
-        title="Add files to an encrypted project"
-        description="New files are encrypted with the project password as they upload."
-        okText="Continue"
+        title="Unlock uploads for this project"
+        description="Enter the project password once to upload files into any folder. New files are encrypted automatically."
+        okText="Unlock uploads"
         onClose={() => setAskPassword(false)}
         onSubmit={(pw) => {
           setUploadPassword(pw);
           setAskPassword(false);
+          notify.success('Uploads unlocked — you can now upload files into any folder');
         }}
       />
     </div>

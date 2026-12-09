@@ -35,6 +35,39 @@ a {
   color: var(--lime) !important;
 }
 
+/* Scanova themed Ant Design toast messages (bottom-right) */
+.ant-message {
+  top: auto !important;
+  bottom: 16px !important;
+  left: auto !important;
+  right: 16px !important;
+  width: auto !important;
+}
+
+.ant-message .ant-message-notice-wrapper {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ant-message .ant-message-notice-content {
+  background: var(--graphite) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--graphite-2);
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 10px 28px rgba(24, 24, 27, 0.22) !important;
+}
+
+.ant-message .ant-message-success .anticon {
+  color: var(--lime) !important;
+}
+
+.ant-message .ant-message-info .anticon {
+  color: var(--lime) !important;
+}
+
 /* Viewer split screen: info panel + action panel side by side on desktop, stacked on phones */
 .viewer-split {
   min-height: 100vh;

@@ -1,6 +1,6 @@
 import { VIEWER_ENDPOINTS } from '@/constants/endpoints';
 import { GetAPIRequest, PostAPIRequest } from '@/lib/api';
-import type { UnlockResponse, ViewerFile, ViewerProject } from '../types/viewer.types';
+import type { UnlockResponse, ViewerFile, ViewerFoldersResponse, ViewerProject } from '../types/viewer.types';
 
 export const viewerService = {
   summary: (slug: string) =>
@@ -19,6 +19,13 @@ export const viewerService = {
   files: (slug: string, token: string) =>
     GetAPIRequest<ViewerFile[]>({
       url: VIEWER_ENDPOINTS.FILES(slug),
+      auth: 'none',
+      headers: { 'X-Viewer-Token': token },
+    }),
+
+  folders: (slug: string, token: string) =>
+    GetAPIRequest<ViewerFoldersResponse>({
+      url: VIEWER_ENDPOINTS.FOLDERS(slug),
       auth: 'none',
       headers: { 'X-Viewer-Token': token },
     }),
