@@ -104,7 +104,7 @@ export function ProjectScannerView() {
   const pngDataUrl = () => {
     const canvas = canvasWrap.current?.querySelector('canvas');
     if (!canvas) return null;
-    return withFrame ? framedPng(canvas, scanner.color) : canvas.toDataURL('image/png');
+    return withFrame ? framedPng(canvas, scanner.color, project.name) : canvas.toDataURL('image/png');
   };
 
   const downloadPng = () => {
@@ -208,8 +208,8 @@ export function ProjectScannerView() {
               />
             </div>
             {withFrame && (
-              <div className="display" style={{ color: '#fff', fontWeight: 600, fontSize: 20 }}>
-                Scan to open project
+              <div className="display" style={{ color: '#fff', fontWeight: 600, fontSize: 20, textAlign: 'center', wordBreak: 'break-word' }}>
+                {project.name}
               </div>
             )}
           </div>

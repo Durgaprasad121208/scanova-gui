@@ -35,7 +35,7 @@ export function framedPng(qr: HTMLCanvasElement, color: string, caption = 'Scan 
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '600 56px "Space Grotesk", Inter, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(caption, width / 2, height - 70);
+  ctx.fillText(caption, width / 2, height - 70, width - pad * 2);
   return canvas.toDataURL('image/png');
 }
 
