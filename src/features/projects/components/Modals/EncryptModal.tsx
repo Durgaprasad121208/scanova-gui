@@ -17,7 +17,7 @@ interface Props {
   onEncrypted: (project: ProjectDetail) => void;
 }
 
-export function EncryptModal({ project, open, onClose, onEncrypted }: Props) {
+function EncryptModalBody({ project, onClose, onEncrypted }: Omit<Props, 'open'>) {
   const [form] = Form.useForm<{ password: string; confirm: string }>();
   const password = Form.useWatch('password', form) ?? '';
   const [saving, setSaving] = useState(false);
@@ -44,45 +44,7 @@ export function EncryptModal({ project, open, onClose, onEncrypted }: Props) {
   };
 
   return (
-    <Modal
-      open={open}
-      onCancel={onClose}
-      width={560}
-      destroyOnHidden
-      title={
-        <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-          <span
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 12,
-              background: colors.limeTint,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <Lock size={22} color={colors.limeDeep} />
-          </span>
-          <div>
-            <div style={{ fontSize: 18 }}>Encrypt “{project.name}”</div>
-            <div className="muted" style={{ fontSize: 14, fontWeight: 400, marginTop: 4 }}>
-              All {project.files.length} files are encrypted with this password. Viewers need it to open the project
-              after scanning.
-            </div>
-          </div>
-        </div>
-      }
-      footer={[
-        <Button key="cancel" onClick={onClose}>
-          Cancel
-        </Button>,
-        <Button key="ok" type="primary" icon={<Lock size={16} color={colors.lime} />} loading={saving} onClick={submit}>
-          Encrypt &amp; continue
-        </Button>,
-      ]}
-    >
+    <>
       <Form form={form} layout="vertical" requiredMark={false} style={{ marginTop: 20 }}>
         <Form.Item
           name="password"
@@ -143,6 +105,51 @@ export function EncryptModal({ project, open, onClose, onEncrypted }: Props) {
         Files are encrypted with AES-256. Scanova can’t recover the password — store it somewhere safe and share it
         only with people who should see these files.
       </div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button type="primary" icon={<Lock size={16} color={colors.lime} />} loading={saving} onClick={submit}>
+          Encrypt &amp; continue
+        </Button>
+      </div>
+    </>
+  );
+}
+
+export function EncryptModal({ project, open, onClose, onEncrypted }: Props) {
+  return (
+    <Modal
+      open={open}
+      onCancel={onClose}
+      width={560}
+      destroyOnHidden
+      footer={null}
+      title={
+        <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+          <span
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              background: colors.limeTint,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <Lock size={22} color={colors.limeDeep} />
+          </span>
+          <div>
+            <div style={{ fontSize: 18 }}>Encrypt “{project.name}”</div>
+            <div className="muted" style={{ fontSize: 14, fontWeight: 400, marginTop: 4 }}>
+              All {project.files.length} files are encrypted with this password. Viewers need it to open the project
+              after scanning.
+            </div>
+          </div>
+        </div>
+      }
+    >
+      <EncryptModalBody project={project} onClose={onClose} onEncrypted={onEncrypted} />
     </Modal>
   );
 }

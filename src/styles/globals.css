@@ -35,37 +35,48 @@ a {
   color: var(--lime) !important;
 }
 
-/* Scanova themed Ant Design toast messages (bottom-right) */
-.ant-message {
-  top: auto !important;
-  bottom: 16px !important;
-  left: auto !important;
-  right: 16px !important;
-  width: auto !important;
+/* Scanova themed Ant Design notification toasts */
+.ant-notification-notice.toast-success,
+.ant-notification-notice.toast-error,
+.ant-notification-notice.toast-warning,
+.ant-notification-notice.toast-info {
+  background: #ffffff;
+  color: var(--graphite);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(24, 24, 27, 0.12);
 }
 
-.ant-message .ant-message-notice-wrapper {
-  display: flex;
-  justify-content: flex-end;
+.ant-notification-notice.toast-success {
+  border-left: 3px solid var(--lime-dark);
 }
 
-.ant-message .ant-message-notice-content {
-  background: var(--graphite) !important;
-  color: #ffffff !important;
-  border: 1px solid var(--graphite-2);
-  border-radius: 10px !important;
-  padding: 8px 14px !important;
-  font-size: 13px;
-  font-weight: 500;
-  box-shadow: 0 10px 28px rgba(24, 24, 27, 0.22) !important;
+.ant-notification-notice.toast-success .ant-notification-notice-icon {
+  color: var(--lime-dark);
 }
 
-.ant-message .ant-message-success .anticon {
-  color: var(--lime) !important;
+.ant-notification-notice.toast-error {
+  border-left: 3px solid #b42318;
 }
 
-.ant-message .ant-message-info .anticon {
-  color: var(--lime) !important;
+.ant-notification-notice.toast-error .ant-notification-notice-icon {
+  color: #b42318;
+}
+
+.ant-notification-notice.toast-warning {
+  border-left: 3px solid #d97706;
+}
+
+.ant-notification-notice.toast-warning .ant-notification-notice-icon {
+  color: #d97706;
+}
+
+.ant-notification-notice.toast-info {
+  border-left: 3px solid var(--graphite);
+}
+
+.ant-notification-notice.toast-info .ant-notification-notice-icon {
+  color: var(--graphite);
 }
 
 /* Viewer split screen: info panel + action panel side by side on desktop, stacked on phones */

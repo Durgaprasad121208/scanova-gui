@@ -34,15 +34,24 @@ export function ProjectDetailView() {
     try {
       const p = await projectService.get(id);
       setProject(p);
-      form.setFieldsValue({ name: p.name, clientName: p.clientName ?? '', description: p.description ?? '' });
     } catch (e) {
       notify.error(errorMessage(e));
     }
-  }, [id, form]);
+  }, [id]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (project) {
+      form.setFieldsValue({
+        name: project.name,
+        clientName: project.clientName ?? '',
+        description: project.description ?? '',
+      });
+    }
+  }, [project, form]);
 
   if (!project) {
     return (
